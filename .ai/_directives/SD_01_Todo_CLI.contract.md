@@ -138,7 +138,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     `datetime.fromisoformat`. `done` holds `0` or `1`.
 *   **`TaskStore(path: str | Path)`** is an async context manager. `__aenter__` opens one
     `aiosqlite` connection to `str(path)`, sets `row_factory = aiosqlite.Row`, executes the schema,
-    commits, and returns the store. `__aexit__` closes the connection on every exit path.
+    commits, and returns the store. `__aexit__` closes the connection and clears it on every exit
+    path, so `.db` raises once the `async with` block has exited.
 *   **`TaskStore.db`** is a property that returns the open connection, and raises
     `RuntimeError("TaskStore is not open; use 'async with'")` when the store is not open. `@produces: SD-01/TaskStore.db`
 *   **Methods**, all `async`; each that writes commits before it returns:
@@ -254,21 +255,34 @@ A test opens a database only as `":memory:"` or as a file under `tmp_path`. A te
 database first runs `monkeypatch.chdir(tmp_path)`. Running the suite leaves no `todo.db` in the
 directory it runs from.
 
+### 5.3 The Local Time Zone in Tests
+
+A test that depends on the local time zone fixes it: it sets `TZ` with `monkeypatch.setenv` and
+calls `time.tzset()`, and on teardown it removes the override and calls `time.tzset()` again. The
+**fixed zone** is `Etc/GMT-2` (UTC+2, no daylight saving): in it, a naive `2030-01-01T12:00` is
+`2030-01-01T10:00Z`, and `2030-01-31T17:00Z` shows as `2030-01-31 19:00`.
+
 ---
 
 ## 6. Anti-Patterns (binary proscriptions)
 
-Each is carried by the REQUIRED test named beside it, in §7.1.
+Each is carried by the REQUIRED test or gate step named beside it.
 
-*   **A blank title.** A title of only whitespace is rejected like an empty one (§7.1 #3, #4, #16).
-*   **A row written for an invalid task.** `add` validates before any SQL (§7.1 #4).
-*   **A reused id.** Ids come from `AUTOINCREMENT` (§7.1 #5).
-*   **Stored datetimes that do not sort in time order.** Every stored value has six fractional
-    digits and a `+00:00` suffix (§7.1 #9).
+*   **A blank title.** A title of only whitespace is rejected like an empty one (§7.1 #3, #5, #19).
+*   **A row written for an invalid task.** `add` validates before any SQL (§7.1 #5).
+*   **A reused id.** Ids come from `AUTOINCREMENT` (§7.1 #6).
+*   **Stored datetimes in another form.** Every stored value is the §4.3 text, six fractional
+    digits and a `+00:00` suffix (§7.1 #11); a value never drops its fraction (§7.1 #10).
+*   **A store usable after it closes.** `.db` raises once `async with` exits, by any path
+    (§7.1 #16).
 *   **`main` catching argparse's `SystemExit`.** An invalid command line exits `2` through
-    argparse (§7.1 #14).
-*   **A traceback for a runtime error.** Each runtime error is one `todo: error: …` line
-    (§7.1 #15, #16, #17).
+    argparse (§7.1 #17, #27).
+*   **A traceback for a runtime error of §4.4's exit table.** Each is one `todo: error: …` line
+    (§7.1 #18, #19, #20).
+*   **`main` catching any other exception.** An exception that is not `CliError`, `sqlite3.Error`
+    or `OSError` propagates out of `main` (§7.1 #30).
+*   **A module beyond §2's list.** `src/todo/` holds the five modules of §2 and no other (§7.2
+    step 7).
 
 ---
 
@@ -276,62 +290,83 @@ Each is carried by the REQUIRED test named beside it, in §7.1.
 
 ### 7.1 Automated Verification
 
-Each item is a REQUIRED test, stated by the property it asserts.
+Each item is a REQUIRED test, stated by the property it asserts. "In the fixed zone" means under
+§5.3's `Etc/GMT-2`.
 
 **Model (`tests/test_models.py`):**
 
-1.  `ensure_utc` returns an aware datetime with `utcoffset() == timedelta(0)` for an aware input
-    at `+02:00` (the same instant) and for a naive input (equal to `naive.astimezone()`).
+1.  In the fixed zone, `ensure_utc` returns an aware datetime with `utcoffset() == timedelta(0)`:
+    for an aware input at `+02:00`, the same instant; for the naive `2030-01-01T12:00`, exactly
+    `2030-01-01T10:00Z`.
 2.  `Task.is_overdue()` is `True` for a task due an hour ago, and `False` for the same task done,
     for a task with no due time, and for a task due an hour from now.
 3.  `Task(id=1, title=…, created_at=…)` raises `pydantic.ValidationError` for each of the titles
     `""`, `"   "` and `"\t\n"`; with the title `" a "` it is valid and its `title` is `" a "`.
+4.  `Task(id=1, title="t")`, with no `created_at`, raises `pydantic.ValidationError`.
 
 **Storage (`tests/test_storage.py`):**
 
-4.  `add("")` and `add("   ")` each raise `pydantic.ValidationError`, and `list()` afterwards is
+5.  `add("")` and `add("   ")` each raise `pydantic.ValidationError`, and `list()` afterwards is
     `[]`.
-5.  After adding `a` and `b` and removing task `2`, adding `c` returns id `3`.
-6.  `add("buy milk")` returns id `1`, the title, `done is False`, `due_at is None`, and a
+6.  After adding `a` and `b` and removing task `2`, adding `c` returns id `3`.
+7.  `add("buy milk")` returns id `1`, the title, `done is False`, `due_at is None`, and a
     `created_at` within five seconds of now; `get(1)` equals it; `get(99) is None`.
-7.  A task added through one `TaskStore` on a `tmp_path` file is listed, with its title and due
+8.  A task added through one `TaskStore` on a `tmp_path` file is listed, with its title and due
     time, through a second `TaskStore` opened on the same file after the first was closed.
-8.  A due time at `+02:00` reads back equal to the input with a UTC offset of zero; a naive due
-    time reads back equal to `naive.astimezone()`.
-9.  With due times `base` and `base + 500 ms`, `list(overdue=True, now=base + 100 ms)` returns only
+9.  In the fixed zone, a due time at `+02:00` reads back equal to the input with a UTC offset of
+    zero, and the naive due time `2030-01-01T12:00` reads back as exactly `2030-01-01T10:00Z`.
+10. With due times `base` and `base + 500 ms`, `list(overdue=True, now=base + 100 ms)` returns only
     the first.
-10. Of five tasks — no due time; due yesterday; due tomorrow; due yesterday and done; due 31 days
+11. After adding a task due `2030-01-01T00:00:00Z`, `SELECT due_at, created_at FROM tasks` through
+    `store.db` returns a `due_at` of exactly `2030-01-01T00:00:00.000000+00:00`, and a `created_at`
+    that matches `^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}\+00:00$`.
+12. Of five tasks — no due time; due yesterday; due tomorrow; due yesterday and done; due 31 days
     ago — `list()` returns ids `[1, 2, 3, 4, 5]` and `list(overdue=True)` returns `[5, 2]`.
-11. `mark_done(1)` returns the task with `done is True`, `get(1).done is True`, `mark_done(1)`
+13. With no `now` given, `list(overdue=True)` includes a task due one minute ago and leaves out a
+    task due one hour from now.
+14. `mark_done(1)` returns the task with `done is True`, `get(1).done is True`, `mark_done(1)`
     again returns it done, and `mark_done(42) is None`.
-12. `remove(1)` is `True`, a second `remove(1)` is `False`, and `list()` is then `[]`.
-13. Reading `TaskStore(path).db` on a store that was never opened raises `RuntimeError`.
+15. `remove(1)` is `True`, a second `remove(1)` is `False`, and `list()` is then `[]`.
+16. `TaskStore(path).db` raises `RuntimeError("TaskStore is not open; use 'async with'")`, compared
+    by type and message, on a store that was never opened, after its `async with` block exits
+    normally, and after its `async with` block exits by an exception raised inside it.
 
 **Command line (`tests/test_cli.py`)**, each through `main([...])` on a `tmp_path` database
 unless it says otherwise:
 
-14. `main(["--db", db, "add", "x", "--due", "next tuesday"])` raises `SystemExit` with code `2`,
+17. `main(["--db", db, "add", "x", "--due", "next tuesday"])` raises `SystemExit` with code `2`,
     and standard error contains `invalid ISO-8601 datetime: 'next tuesday'`.
-15. `done 7` and `rm 7` on an empty database each return `1` with standard error exactly
+18. `done 7` and `rm 7` on an empty database each return `1` with standard error exactly
     `todo: error: no task with id 7\n`.
-16. `add ""` and `add "   "` each return `1` with standard error exactly
+19. `add ""` and `add "   "` each return `1` with standard error exactly
     `todo: error: title must not be empty\n`, and `list` afterwards prints exactly `No tasks.`
-17. `--db <tmp_path>/nope/x.db list` (a directory that does not exist) returns `1`; standard
+20. `--db <tmp_path>/nope/x.db list` (a directory that does not exist) returns `1`; standard
     error starts with `todo: error: cannot use database ` and holds no `Traceback`.
-18. `add "write tests"` prints `Added task 1: write tests`; `done 1` prints
+21. `add "write tests"` prints `Added task 1: write tests`; `done 1` prints
     `Completed task 1: write tests`; `list` then shows `x` in the `S` cell; `rm 1` prints
     `Removed task 1`; `list` then prints exactly `No tasks.`; each returns `0`.
-19. With the local time zone UTC (`monkeypatch.setenv("TZ", "UTC")` and `time.tzset()`), the two
-    tasks of §4.4's example produce exactly that table.
-20. `list --overdue` over a past-due task, a future task, a past-due done task and an undated task
-    prints only the past-due task's title.
-21. `--due` accepts `2030-01-01T10:00:00+02:00`, `2030-01-01T10:00:00Z` and `2030-01-01`, each
+22. In the zone `UTC` (set as §5.3 sets the fixed zone), the two tasks of §4.4's example produce
+    exactly that table.
+23. In the fixed zone, `list` over one task due `2030-01-31T17:00:00Z` shows `2030-01-31 19:00`
+    in its `DUE` cell.
+24. Over a past-due task, a future task, a past-due done task and an undated task:
+    `list --overdue` prints only the past-due task's title; `list` shows `!` in the past-due task's
+    `S` cell, `x` in the done task's, and a space in the future and undated tasks'.
+25. `format_tasks` over two undated tasks with ids `7` and `100` and titles `a` and `b` returns
+    exactly `" ID  S  DUE  TITLE\n  7     -    a\n100     -    b"`.
+26. `--due` accepts `2030-01-01T10:00:00+02:00`, `2030-01-01T10:00:00Z` and `2030-01-01`, each
     returning `0`.
-22. `main([])` raises `SystemExit` with code `2`.
-23. After `monkeypatch.chdir(tmp_path)`, `main(["add", "here"])` returns `0` and creates
+27. `main([])` raises `SystemExit` with code `2`.
+28. After `monkeypatch.chdir(tmp_path)`, `main(["add", "here"])` returns `0` and creates
     `tmp_path / "todo.db"`.
-24. `python -m todo --db <tmp_path file> add hi`, run as a subprocess of `sys.executable` with
+29. `python -m todo --db <tmp_path file> add hi`, run as a subprocess of `sys.executable` with
     `cwd=tmp_path` and `timeout=10`, exits `0` with `Added task 1: hi` on standard output.
+30. With `TaskStore.list` patched to raise `KeyError`, `main(["--db", db, "list"])` raises
+    `KeyError`.
+31. With `COLUMNS=200` in the environment, `parse_arguments(["--help"])` raises `SystemExit` with
+    code `0`, and its standard output contains `A small to-do list.`, the `--db` help and the four
+    subcommand helps of §4.4; `parse_arguments(["add", "--help"])` output contains `task title` and
+    the `--due` help; `parse_arguments(["list", "--help"])` output contains the `--overdue` help.
 
 ### 7.2 End-of-Directive Gate (BLOCKING)
 
@@ -370,6 +405,9 @@ timeout on every subprocess. No step needs the Operator.
     `Added task 1: hi\n`.
 6.  **The version.** `.venv/bin/python -c "import importlib.metadata as m, todo; print(todo.__version__ == m.version('todo'))"`
     prints `True`.
+7.  **The package's modules.** The `*.py` files directly under `src/todo/` are exactly
+    `__init__.py`, `__main__.py`, `cli.py`, `models.py` and `storage.py`, and `src/todo/` holds no
+    subdirectory other than `__pycache__`.
 
 **Overall:** PASS when every step passes.
 
@@ -381,8 +419,8 @@ Total: **2 milestones**.
 
 *   **M1 — Package, Model and Storage** (Covers §4.1 + §4.2 + §4.3): `pyproject.toml`,
     `src/todo/__init__.py`, `models.py`, `storage.py`. Tests: `tests/test_models.py`,
-    `tests/test_storage.py` (§7.1 #1–#13).
+    `tests/test_storage.py` (§7.1 #1–#16).
 *   **M2 — Command-Line Interface** (Covers §4.4 + §4.5): `cli.py`, `__main__.py`. Tests:
-    `tests/test_cli.py` (§7.1 #14–#24).
+    `tests/test_cli.py` (§7.1 #17–#31).
 
 The per-milestone plan is in `SD_01_Todo_CLI.golden.md`.
