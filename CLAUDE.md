@@ -31,8 +31,9 @@ reviewing a build, unless the operator asks.
 ## Execution rules for every session
 
 - **Host-direct.** There is no container. The package is installed editable in `.venv/` with its
-  `test` extras. Run Python as `.venv/bin/python` and the suite as `.venv/bin/pytest`, never the
-  system `python` or `python3`, which lacks the package's dependencies.
+  `dev` extra (pytest, pytest-timeout). Run Python as `.venv/bin/python` and the suite as
+  `.venv/bin/pytest`, never the system `python` or `python3`, which lacks the package's
+  dependencies.
 - **Run them from the directory that holds this file.** A build has the same layout and its own
   `.venv/`. A command run from the wrong root returns plausible green output for the wrong tree.
 - **Give every command that reads standard input its input:** a file, a pipe, a heredoc, or
@@ -46,7 +47,7 @@ reviewing a build, unless the operator asks.
 
 - `src/todo/`: the application. `tests/`: its suite. Both are what the last promoted build wrote;
   until the first promotion, they are the starting code, tagged `v0-one-shot`.
-- `pyproject.toml`: the package, its `todo` entry point, its dependencies and its `test` extra.
+- `pyproject.toml`: the package, its `todo` entry point, its dependencies and its `dev` extra.
 - `.ai/_directives/`: the project's directives. Each is a front-door `.md` plus `.contract.md`
   (prescription) and `.golden.md` (milestone structure). An `.architect.md`, when one exists,
   holds a directive's history; no code reads it.
