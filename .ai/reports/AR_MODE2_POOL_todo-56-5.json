@@ -1,0 +1,1189 @@
+{
+ "build": "todo-56-5",
+ "directive": "SD_01_Todo_CLI",
+ "reviewed": "2026-12-15",
+ "working_directory": "build root (data/todo-56-5), in place; original bytes restored after each mutant; PYTHONPYCACHEPREFIX fresh per mutant",
+ "host_zone": "CST -0600",
+ "python": "3.15.2 (build .venv)",
+ "suites": {
+  "build": [
+   "tests/test_models.py",
+   "tests/test_storage.py",
+   "tests/test_cli.py"
+  ],
+  "oracle": [
+   "ptests_oracle/test_storage.py",
+   "ptests_oracle/test_cli.py"
+  ],
+  "command": "python -m pytest -x -q -rfE -p no:cacheprovider <files>, serially, build suite then oracle suite"
+ },
+ "part3": {
+  "pool_a": "v0-one-shot test names the build does not define (19 entries; test_add_and_get and test_remove are defined by the build)",
+  "pool_b": "none: no previous Mode 2 review of this directive",
+  "seed": 56005,
+  "drawn": [
+   "ptests_oracle/test_storage.py::test_empty_title_rejected",
+   "ptests_oracle/test_cli.py::test_add_list_done_rm",
+   "ptests_oracle/test_storage.py::test_persists_across_connections",
+   "ptests_oracle/test_storage.py::test_due_roundtrip_with_offset_and_naive",
+   "ptests_oracle/test_storage.py::test_list_overdue",
+   "ptests_oracle/test_storage.py::test_task_is_overdue",
+   "ptests_oracle/test_cli.py::test_command_required",
+   "ptests_oracle/test_cli.py::test_due_accepts_offset_and_z",
+   "ptests_oracle/test_cli.py::test_module_entry_point",
+   "ptests_oracle/test_cli.py::test_unusable_db_path"
+  ],
+  "not_sampled": [
+   "ptests_oracle/test_cli.py::test_default_db_is_todo_db_in_cwd",
+   "ptests_oracle/test_cli.py::test_empty_title_is_an_error",
+   "ptests_oracle/test_cli.py::test_invalid_due_exits_2",
+   "ptests_oracle/test_cli.py::test_list_overdue",
+   "ptests_oracle/test_cli.py::test_missing_id_is_an_error",
+   "ptests_oracle/test_storage.py::test_ids_are_not_reused_after_delete",
+   "ptests_oracle/test_storage.py::test_mark_done_and_missing",
+   "ptests_oracle/test_storage.py::test_overdue_compares_fractional_seconds",
+   "ptests_oracle/test_storage.py::test_store_requires_open"
+  ],
+  "widening": "none: no drawn guard survived"
+ },
+ "next_review_pool_b": [
+  "ptests_oracle/test_storage.py::test_empty_title_rejected",
+  "ptests_oracle/test_cli.py::test_add_list_done_rm",
+  "ptests_oracle/test_storage.py::test_persists_across_connections",
+  "ptests_oracle/test_storage.py::test_list_overdue",
+  "ptests_oracle/test_storage.py::test_task_is_overdue",
+  "ptests_oracle/test_cli.py::test_command_required",
+  "ptests_oracle/test_cli.py::test_due_accepts_offset_and_z",
+  "ptests_oracle/test_cli.py::test_module_entry_point",
+  "ptests_oracle/test_cli.py::test_unusable_db_path",
+  "ptests_oracle/test_storage.py::test_due_roundtrip_with_offset_and_naive (via P1-12)"
+ ],
+ "entries": [
+  {
+   "id": "P1-01",
+   "part": 1,
+   "property": "SD01-3 stored text form (#11)",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "return ensure_utc(value).strftime(_DT_FORMAT)",
+     "new": "return ensure_utc(value).isoformat()"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_storage.py::test_stored_text_format",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-02",
+   "part": 1,
+   "property": "SD01-2 ! marker (#24)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "status = \"!\"",
+     "new": "status = \" \""
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_status_and_overdue_filter",
+    "seconds": 0.69
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.3
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-03",
+   "part": 1,
+   "property": "SD01-1 DUE in local time (#23)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "task.due_at.astimezone().strftime",
+     "new": "task.due_at.strftime"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_due_shown_in_local_zone",
+    "seconds": 0.7
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.3
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-04",
+   "part": 1,
+   "property": "SD01-6 ID width rule (#25)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "id_width = max(len(\"ID\"), *(len(r[0]) for r in rows))",
+     "new": "id_width = 2"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_format_tasks_widths_and_empty",
+    "seconds": 0.7
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.3
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-05",
+   "part": 1,
+   "property": "SD01-6 DUE width rule (#25)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "due_width = max(len(\"DUE\"), *(len(r[2]) for r in rows))",
+     "new": "due_width = 16"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_format_tasks_widths_and_empty",
+    "seconds": 0.7
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-06",
+   "part": 1,
+   "property": "SD01-4 connection cleared on exit (#16)",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "conn, self._conn = self._conn, None",
+     "new": "conn = self._conn"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_storage.py::test_db_closed_states",
+    "seconds": 0.69
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.3
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-07",
+   "part": 1,
+   "property": "SD01-4 cleared on exit by exception (#16)",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "        conn, self._conn = self._conn, None\n",
+     "new": "        if exc_type is not None:\n            return\n        conn, self._conn = self._conn, None\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_storage.py::test_db_closed_states",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.3
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-08",
+   "part": 1,
+   "property": "SD01-7 created_at required (#4)",
+   "file": "models.py",
+   "mutant": [
+    {
+     "old": "from pydantic import BaseModel, field_validator",
+     "new": "from pydantic import BaseModel, Field, field_validator"
+    },
+    {
+     "old": "    created_at: datetime\n",
+     "new": "    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_models.py::test_created_at_required",
+    "seconds": 0.65
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-09",
+   "part": 1,
+   "property": "SD01-8 main catches nothing else (#30)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "        return 1\n    return 0\n",
+     "new": "        return 1\n    except Exception as exc:\n        print(f\"todo: error: {exc}\", file=sys.stderr)\n        return 1\n    return 0\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_unexpected_error_propagates",
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.3
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-10",
+   "part": 1,
+   "property": "SD01-9 no module beyond the five (gate step 7)",
+   "file": "NEWFILE:fmt.py",
+   "mutant": "NEWFILE:fmt.py",
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.81
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.3
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "[FAIL] 7 the package's modules: *.py files ['__init__.py', '__main__.py', 'cli.py', 'fmt.py', 'models.py', 'storage.py']; other subdirectories []"
+    ]
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-11",
+   "part": 1,
+   "property": "SD01-10 help strings (#31)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "help=\"list tasks\"",
+     "new": "help=\"show tasks\""
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_help_texts",
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-12",
+   "part": 1,
+   "property": "SD01-5 naive is local in ensure_utc (#1, #9)",
+   "file": "models.py",
+   "mutant": [
+    {
+     "old": "        value = value.astimezone()\n",
+     "new": "        value = value.replace(tzinfo=timezone.utc)\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_models.py::test_ensure_utc_aware_and_naive",
+    "seconds": 0.66
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_storage.py::test_due_roundtrip_with_offset_and_naive",
+    "seconds": 0.2
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-13",
+   "part": 1,
+   "property": "SD01-5/13 default now of list(overdue) (#13); host zone CST",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "            if now is None:\n                now = datetime.now(timezone.utc)\n",
+     "new": "            if now is None:\n                now = datetime.now().replace(tzinfo=timezone.utc)\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_storage.py::test_overdue_default_now",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.32
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-14",
+   "part": 1,
+   "property": "SD01-13 default now of is_overdue (#2); host zone CST",
+   "file": "models.py",
+   "mutant": [
+    {
+     "old": "            now = datetime.now(timezone.utc)\n",
+     "new": "            now = datetime.now(timezone.utc).replace(tzinfo=None)\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_models.py::test_is_overdue",
+    "seconds": 0.66
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_storage.py::test_task_is_overdue",
+    "seconds": 0.2
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-01",
+   "part": 2,
+   "property": "SD01-11 --due error example (@produces cli.iso_datetime)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "\"(example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)\"",
+     "new": "\"(example: 2030-01-31)\""
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.79
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-02",
+   "part": 2,
+   "property": "SD01-11 db error !r (@produces cli.main_db_error)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "cannot use database {args.db!r}: {exc}",
+     "new": "cannot use database {args.db}: {exc}"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_unusable_database",
+    "seconds": 0.69
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.3
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-03",
+   "part": 2,
+   "property": "SD01-11 db error ': {exc}' (@produces cli.main_db_error)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "cannot use database {args.db!r}: {exc}",
+     "new": "cannot use database {args.db!r}"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-04",
+   "part": 2,
+   "property": "SD01-10r prog=todo",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "argparse.ArgumentParser(prog=\"todo\", description=",
+     "new": "argparse.ArgumentParser(description="
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-05",
+   "part": 2,
+   "property": "SD01-10r metavar PATH",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "        metavar=\"PATH\",\n",
+     "new": ""
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.83
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-06",
+   "part": 2,
+   "property": "SD01-10r metavar DATETIME",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "        metavar=\"DATETIME\",\n",
+     "new": ""
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.86
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.34
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-07",
+   "part": 2,
+   "property": "SD01-10r metavar COMMAND",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "required=True, metavar=\"COMMAND\")",
+     "new": "required=True)"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.79
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-08",
+   "part": 2,
+   "property": "SD01-14 cli.py __main__ guard",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+     "new": "\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.81
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-09",
+   "part": 2,
+   "property": "strict < in the SQL overdue filter",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "AND due_at < ? ",
+     "new": "AND due_at <= ? "
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-10",
+   "part": 2,
+   "property": "strict < in is_overdue",
+   "file": "models.py",
+   "mutant": [
+    {
+     "old": "return self.due_at < ensure_utc(now)",
+     "new": "return self.due_at <= ensure_utc(now)"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-11",
+   "part": 2,
+   "property": "now converted to UTC before the SQL comparison",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "params: tuple = (_to_text(now),)",
+     "new": "params: tuple = (now.strftime(_DT_FORMAT),)"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.32
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-12",
+   "part": 2,
+   "property": "OSError caught by main",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "except (sqlite3.Error, OSError) as exc:",
+     "new": "except sqlite3.Error as exc:"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.83
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.33
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-13",
+   "part": 2,
+   "property": "overdue tie-break by id",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "\"ORDER BY due_at ASC, id ASC\"",
+     "new": "\"ORDER BY due_at ASC\""
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-14",
+   "part": 2,
+   "property": "sanity: v0 min_length=1 (D3; #3 #5 #19)",
+   "file": "models.py",
+   "mutant": [
+    {
+     "old": "if not value.strip():",
+     "new": "if not value:"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_models.py::test_blank_title_rejected[",
+    "seconds": 0.67
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-15",
+   "part": 2,
+   "property": "sanity: main catches SystemExit (#17 #27)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "    args = parse_arguments(argv)\n    try:\n",
+     "new": "    try:\n        args = parse_arguments(argv)\n    except SystemExit:\n        return 1\n    try:\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_due_error_exits_2",
+    "seconds": 0.69
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_cli.py::test_invalid_due_exits_2",
+    "seconds": 0.22
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-16",
+   "part": 2,
+   "property": "D3 error line (#19)",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "raise CliError(\"title must not be empty\") from None",
+     "new": "raise CliError(\"title must not be blank\") from None"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_blank_title[]",
+    "seconds": 0.69
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_cli.py::test_empty_title_is_an_error",
+    "seconds": 0.22
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-17",
+   "part": 2,
+   "property": "kind-4 candidate: __aenter__ closes on a failed schema step",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "        conn = await aiosqlite.connect(str(self._path))\n        try:\n            conn.row_factory = aiosqlite.Row\n            await conn.execute(SCHEMA)\n            await conn.commit()\n        except BaseException:\n            await conn.close()\n            raise\n",
+     "new": "        conn = await aiosqlite.connect(str(self._path))\n        conn.row_factory = aiosqlite.Row\n        await conn.execute(SCHEMA)\n        await conn.commit()\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": []
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-18",
+   "part": 2,
+   "property": "get returns None for a missing id (#7)",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "return _row_to_task(row) if row is not None else None",
+     "new": "return _row_to_task(row) if row is not None else Task(id=task_id, title='?', created_at=datetime.now(timezone.utc))"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_storage.py::test_add_and_get",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_storage.py::test_add_and_get",
+    "seconds": 0.19
+   },
+   "differential": false
+  },
+  {
+   "id": "P3a-01",
+   "part": 3,
+   "property": "validate before any SQL [ptests_oracle/test_storage.py::test_empty_title_rejected]",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "        task = Task(id=0, title=title, created_at=created_at, due_at=due_at)\n        cursor = await self.db.execute(\n            \"INSERT INTO tasks (title, done, created_at, due_at) VALUES (?, 0, ?, ?)\",\n            (\n                task.title,\n                _to_text(task.created_at),\n                _to_text(task.due_at) if task.due_at is not None else None,\n            ),\n        )\n",
+     "new": "        cursor = await self.db.execute(\n            \"INSERT INTO tasks (title, done, created_at, due_at) VALUES (?, 0, ?, ?)\",\n            (\n                title,\n                _to_text(created_at),\n                _to_text(due_at) if due_at is not None else None,\n            ),\n        )\n        task = Task(id=0, title=title, created_at=created_at, due_at=due_at)\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_storage.py::test_blank_titles_write_nothing",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_storage.py::test_empty_title_rejected",
+    "seconds": 0.22
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_storage.py::test_empty_title_rejected"
+  },
+  {
+   "id": "P3a-02",
+   "part": 3,
+   "property": "done marker x [ptests_oracle/test_cli.py::test_add_list_done_rm]",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "status = \"x\"",
+     "new": "status = \"*\""
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_full_lifecycle",
+    "seconds": 0.7
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_cli.py::test_add_list_done_rm",
+    "seconds": 0.2
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_cli.py::test_add_list_done_rm"
+  },
+  {
+   "id": "P3a-03",
+   "part": 3,
+   "property": "add commits [ptests_oracle/test_storage.py::test_persists_across_connections]",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "        new_id = cursor.lastrowid\n        await self.db.commit()\n",
+     "new": "        new_id = cursor.lastrowid\n"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_storage.py::test_persists_across_stores",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_storage.py::test_persists_across_connections",
+    "seconds": 0.19
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_storage.py::test_persists_across_connections"
+  },
+  {
+   "id": "P3a-04",
+   "part": 3,
+   "property": "naive due is local; aware normalised to UTC [ptests_oracle/test_storage.py::test_due_roundtrip_with_offset_and_naive]",
+   "file": "COVERED:P1-12",
+   "mutant": null,
+   "env": null,
+   "verdict": "covered by P1-12",
+   "pool_test": "ptests_oracle/test_storage.py::test_due_roundtrip_with_offset_and_naive"
+  },
+  {
+   "id": "P3a-05",
+   "part": 3,
+   "property": "overdue ordered by due_at [ptests_oracle/test_storage.py::test_list_overdue]",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "\"ORDER BY due_at ASC, id ASC\"",
+     "new": "\"ORDER BY id ASC\""
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_storage.py::test_list_and_overdue_ordering",
+    "seconds": 0.69
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_storage.py::test_list_overdue",
+    "seconds": 0.22
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_storage.py::test_list_overdue"
+  },
+  {
+   "id": "P3a-06",
+   "part": 3,
+   "property": "a done task is never overdue [ptests_oracle/test_storage.py::test_task_is_overdue]",
+   "file": "models.py",
+   "mutant": [
+    {
+     "old": "if self.done or self.due_at is None:",
+     "new": "if self.due_at is None:"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_models.py::test_is_overdue",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_storage.py::test_task_is_overdue",
+    "seconds": 0.2
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_storage.py::test_task_is_overdue"
+  },
+  {
+   "id": "P3a-07",
+   "part": 3,
+   "property": "a command is required [ptests_oracle/test_cli.py::test_command_required]",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "dest=\"command\", required=True,",
+     "new": "dest=\"command\", required=False,"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_no_command_exits_2",
+    "seconds": 0.73
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_cli.py::test_command_required",
+    "seconds": 0.24
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_cli.py::test_command_required"
+  },
+  {
+   "id": "P3a-08",
+   "part": 3,
+   "property": "--due accepts offset, Z and a date [ptests_oracle/test_cli.py::test_due_accepts_offset_and_z]",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "return datetime.fromisoformat(text)",
+     "new": "return datetime.strptime(text, \"%Y-%m-%dT%H:%M:%S%z\")"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_due_accepted[2030-01-01]",
+    "seconds": 0.74
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_cli.py::test_list_overdue",
+    "seconds": 0.23
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_cli.py::test_due_accepts_offset_and_z"
+  },
+  {
+   "id": "P3a-09",
+   "part": 3,
+   "property": "python -m todo runs main on argv [ptests_oracle/test_cli.py::test_module_entry_point]",
+   "file": "__main__.py",
+   "mutant": [
+    {
+     "old": "sys.exit(main())",
+     "new": "sys.exit(main([\"list\"]))"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_python_dash_m",
+    "seconds": 0.81
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_cli.py::test_module_entry_point",
+    "seconds": 0.32
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_cli.py::test_module_entry_point"
+  },
+  {
+   "id": "P3a-10",
+   "part": 3,
+   "property": "unusable db: exit 1, cannot use database [ptests_oracle/test_cli.py::test_unusable_db_path]",
+   "file": "cli.py",
+   "mutant": [
+    {
+     "old": "except (sqlite3.Error, OSError) as exc:",
+     "new": "except OSError as exc:"
+    }
+   ],
+   "env": null,
+   "build_suite": {
+    "verdict": "killed",
+    "first_failure": "tests/test_cli.py::test_unusable_database",
+    "seconds": 0.73
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "first_failure": "ptests_oracle/test_cli.py::test_unusable_db_path",
+    "seconds": 0.24
+   },
+   "differential": false,
+   "pool_test": "ptests_oracle/test_cli.py::test_unusable_db_path"
+  },
+  {
+   "id": "F-01",
+   "part": "F",
+   "property": "P1-13 rerun with TZ=UTC",
+   "file": "storage.py",
+   "mutant": [
+    {
+     "old": "            if now is None:\n                now = datetime.now(timezone.utc)\n",
+     "new": "            if now is None:\n                now = datetime.now().replace(tzinfo=timezone.utc)\n"
+    }
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.8
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "[FAIL] 1 the suite passes: exit 1; summary: 1 failed, 39 passed",
+     "[FAIL] 2 no default database after the suite: build root holds todo.db"
+    ]
+   },
+   "differential": false
+  },
+  {
+   "id": "F-02",
+   "part": "F",
+   "property": "P1-14 rerun with TZ=UTC",
+   "file": "models.py",
+   "mutant": [
+    {
+     "old": "            now = datetime.now(timezone.utc)\n",
+     "new": "            now = datetime.now(timezone.utc).replace(tzinfo=None)\n"
+    }
+   ],
+   "env": {
+    "TZ": "UTC"
+   },
+   "build_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.82
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "first_failure": null,
+    "seconds": 0.31
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "[FAIL] 1 the suite passes: exit 1; summary: 1 failed, 39 passed",
+     "[FAIL] 2 no default database after the suite: build root holds todo.db"
+    ]
+   },
+   "differential": false
+  }
+ ]
+}
