@@ -1,22 +1,24 @@
+"""Command-line interface for todo."""
+
 from __future__ import annotations
 
 import argparse
 import asyncio
 import sqlite3
 import sys
+from collections.abc import Sequence
 from datetime import datetime
-from typing import Sequence
 
 from pydantic import ValidationError
 
-from .models import Task, ensure_utc
-from .storage import TaskStore
+from todo.models import Task
+from todo.storage import TaskStore
 
 DEFAULT_DB = "todo.db"
 
 
 class CliError(Exception):
-    """A user-facing error: printed to stderr, exit status 1."""
+    """A user-facing runtime error."""
 
 
 def iso_datetime(text: str) -> datetime:
@@ -29,13 +31,13 @@ def iso_datetime(text: str) -> datetime:
         ) from None
 
 
-def build_parser() -> argparse.ArgumentParser:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="todo", description="A small to-do list.")
     parser.add_argument(
         "--db",
         default=DEFAULT_DB,
         metavar="PATH",
-        help=f"SQLite database file (default: {DEFAULT_DB} in the current directory)",
+        help="SQLite database file (default: todo.db in the current directory)",
     )
     sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
@@ -50,7 +52,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_list = sub.add_parser("list", help="list tasks")
     p_list.add_argument(
-        "--overdue", action="store_true", help="only tasks that are not done and past due"
+        "--overdue",
+        action="store_true",
+        help="only tasks that are not done and past due",
     )
 
     p_done = sub.add_parser("done", help="mark a task as done")
@@ -59,34 +63,33 @@ def build_parser() -> argparse.ArgumentParser:
     p_rm = sub.add_parser("rm", help="remove a task")
     p_rm.add_argument("id", type=int)
 
-    return parser
-
-
-def _local(value: datetime) -> str:
-    return ensure_utc(value).astimezone().strftime("%Y-%m-%d %H:%M")
+    return parser.parse_args(argv)
 
 
 def format_tasks(tasks: Sequence[Task]) -> str:
     if not tasks:
         return "No tasks."
-    rows = [
-        (
-            str(t.id),
-            "x" if t.done else ("!" if t.is_overdue() else " "),
-            _local(t.due_at) if t.due_at else "-",
-            t.title,
-        )
-        for t in tasks
-    ]
-    id_w = max(len("ID"), *(len(r[0]) for r in rows))
-    due_w = max(len("DUE"), *(len(r[2]) for r in rows))
-    lines = [f"{'ID':>{id_w}}  S  {'DUE':<{due_w}}  TITLE"]
-    lines += [f"{i:>{id_w}}  {s}  {d:<{due_w}}  {title}" for i, s, d, title in rows]
-    return "\n".join(lines)
+    rows = []
+    for task in tasks:
+        if task.done:
+            status = "x"
+        elif task.is_overdue():
+            status = "!"
+        else:
+            status = " "
+        due = task.due_at.astimezone().strftime("%Y-%m-%d %H:%M") if task.due_at else "-"
+        rows.append((str(task.id), status, due, task.title))
+    id_width = max(len("ID"), *(len(r[0]) for r in rows))
+    due_width = max(len("DUE"), *(len(r[2]) for r in rows))
+    lines = [("ID", "S", "DUE", "TITLE"), *rows]
+    return "\n".join(
+        f"{i:>{id_width}}  {s}  {d:<{due_width}}  {t}" for i, s, d, t in lines
+    )
 
 
 async def run(args: argparse.Namespace) -> str:
-    async with TaskStore(args.db) as store:
+    store = TaskStore(args.db)
+    async with store:
         if args.command == "add":
             try:
                 task = await store.add(args.title, args.due)
@@ -100,15 +103,14 @@ async def run(args: argparse.Namespace) -> str:
             if task is None:
                 raise CliError(f"no task with id {args.id}")
             return f"Completed task {task.id}: {task.title}"
-        if args.command == "rm":
-            if not await store.remove(args.id):
-                raise CliError(f"no task with id {args.id}")
-            return f"Removed task {args.id}"
-    raise AssertionError(f"unhandled command {args.command!r}")
+        # rm
+        if not await store.remove(args.id):
+            raise CliError(f"no task with id {args.id}")
+        return f"Removed task {args.id}"
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+def main(argv: list[str] | None = None) -> int:
+    args = parse_arguments(argv)
     try:
         print(asyncio.run(run(args)))
     except CliError as exc:

@@ -1,103 +1,220 @@
+import asyncio
 import os
 import subprocess
 import sys
-from datetime import datetime, timedelta
+import time
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from todo.cli import main
+from todo import cli
+from todo.cli import format_tasks, main, parse_arguments
+from todo.models import Task
+from todo.storage import TaskStore
+
+
+def _set_tz(monkeypatch, name):
+    monkeypatch.setenv("TZ", name)
+    time.tzset()
+
+
+@pytest.fixture
+def utc_zone(monkeypatch):
+    _set_tz(monkeypatch, "UTC")
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+@pytest.fixture
+def gmt_plus_2(monkeypatch):
+    _set_tz(monkeypatch, "Etc/GMT-2")
+    yield
+    monkeypatch.undo()
+    time.tzset()
 
 
 @pytest.fixture
 def db(tmp_path):
-    return str(tmp_path / "cli.db")
+    return str(tmp_path / "t.db")
 
 
-def todo(db, *args):
-    return main(["--db", db, *args])
+def seed(db, *items):
+    """items: (title, due_at, done)."""
+
+    async def go():
+        async with TaskStore(db) as s:
+            for title, due, done in items:
+                t = await s.add(title, due)
+                if done:
+                    await s.mark_done(t.id)
+
+    asyncio.run(go())
 
 
-def test_add_list_done_rm(db, capsys):
-    assert todo(db, "add", "write tests") == 0
-    assert "Added task 1: write tests" in capsys.readouterr().out
-
-    assert todo(db, "list") == 0
-    out = capsys.readouterr().out
-    assert "write tests" in out and "ID" in out
-
-    assert todo(db, "done", "1") == 0
-    assert "Completed task 1" in capsys.readouterr().out
-    todo(db, "list")
-    assert " x " in capsys.readouterr().out
-
-    assert todo(db, "rm", "1") == 0
-    assert "Removed task 1" in capsys.readouterr().out
-    todo(db, "list")
-    assert capsys.readouterr().out.strip() == "No tasks."
-
-
-def test_list_overdue(db, capsys):
-    past = (datetime.now() - timedelta(days=2)).isoformat(timespec="minutes")
-    future = (datetime.now() + timedelta(days=2)).isoformat(timespec="minutes")
-    todo(db, "add", "late", "--due", past)
-    todo(db, "add", "early", "--due", future)
-    todo(db, "add", "late but done", "--due", past)
-    todo(db, "add", "undated")
-    todo(db, "done", "3")
-    capsys.readouterr()
-
-    assert todo(db, "list", "--overdue") == 0
-    out = capsys.readouterr().out
-    assert "late" in out
-    assert "early" not in out and "done" not in out and "undated" not in out
-
-
-def test_due_accepts_offset_and_z(db, capsys):
-    assert todo(db, "add", "a", "--due", "2030-01-01T10:00:00+02:00") == 0
-    assert todo(db, "add", "b", "--due", "2030-01-01T10:00:00Z") == 0
-    assert todo(db, "add", "c", "--due", "2030-01-01") == 0
-
-
-def test_invalid_due_exits_2(db, capsys):
-    with pytest.raises(SystemExit) as e:
-        todo(db, "add", "x", "--due", "next tuesday")
-    assert e.value.code == 2
-    assert "invalid ISO-8601" in capsys.readouterr().err
+def test_due_error_exits_2(db, capsys):
+    with pytest.raises(SystemExit) as ei:
+        main(["--db", db, "add", "x", "--due", "next tuesday"])
+    assert ei.value.code == 2
+    assert "invalid ISO-8601 datetime: 'next tuesday'" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("cmd", ["done", "rm"])
-def test_missing_id_is_an_error(db, cmd, capsys):
-    assert todo(db, cmd, "7") == 1
-    assert "no task with id 7" in capsys.readouterr().err
+def test_missing_id(db, capsys, cmd):
+    assert main(["--db", db, cmd, "7"]) == 1
+    cap = capsys.readouterr()
+    assert cap.err == "todo: error: no task with id 7\n"
+    assert cap.out == ""
 
 
-def test_empty_title_is_an_error(db, capsys):
-    assert todo(db, "add", "") == 1
-    assert "title must not be empty" in capsys.readouterr().err
+@pytest.mark.parametrize("title", ["", "   "])
+def test_blank_title(db, capsys, title):
+    assert main(["--db", db, "add", title]) == 1
+    assert capsys.readouterr().err == "todo: error: title must not be empty\n"
+    assert main(["--db", db, "list"]) == 0
+    assert capsys.readouterr().out == "No tasks.\n"
 
 
-def test_unusable_db_path(tmp_path, capsys):
-    assert main(["--db", str(tmp_path / "nope" / "x.db"), "list"]) == 1
-    assert "cannot use database" in capsys.readouterr().err
+def test_unusable_database(tmp_path, capsys):
+    path = str(tmp_path / "nope" / "x.db")
+    assert main(["--db", path, "list"]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith("todo: error: cannot use database ")
+    assert repr(path) in err
+    assert "Traceback" not in err
 
 
-def test_default_db_is_todo_db_in_cwd(tmp_path, monkeypatch, capsys):
+def test_full_lifecycle(db, capsys):
+    assert main(["--db", db, "add", "write tests"]) == 0
+    assert capsys.readouterr().out == "Added task 1: write tests\n"
+    assert main(["--db", db, "done", "1"]) == 0
+    assert capsys.readouterr().out == "Completed task 1: write tests\n"
+    assert main(["--db", db, "list"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1].split("  ")[1] == "x"
+    assert main(["--db", db, "rm", "1"]) == 0
+    assert capsys.readouterr().out == "Removed task 1\n"
+    assert main(["--db", db, "list"]) == 0
+    assert capsys.readouterr().out == "No tasks.\n"
+
+
+def test_table_example_utc(db, capsys, utc_zone):
+    seed(
+        db,
+        ("Write report", datetime(2030, 1, 31, 17, 0, tzinfo=timezone.utc), False),
+        ("Buy milk", None, False),
+    )
+    assert main(["--db", db, "list"]) == 0
+    assert capsys.readouterr().out == (
+        "ID  S  DUE               TITLE\n"
+        " 1     2030-01-31 17:00  Write report\n"
+        " 2     -                 Buy milk\n"
+    )
+
+
+def test_due_shown_in_local_zone(db, capsys, gmt_plus_2):
+    seed(db, ("t", datetime(2030, 1, 31, 17, 0, tzinfo=timezone.utc), False))
+    assert main(["--db", db, "list"]) == 0
+    assert "2030-01-31 19:00" in capsys.readouterr().out
+
+
+def test_status_and_overdue_filter(db, capsys):
+    now = datetime.now(timezone.utc)
+    seed(
+        db,
+        ("past", now - timedelta(days=1), False),
+        ("future", now + timedelta(days=1), False),
+        ("donepast", now - timedelta(days=1), True),
+        ("undated", None, False),
+    )
+    assert main(["--db", db, "list", "--overdue"]) == 0
+    out = capsys.readouterr().out
+    assert "past" in out and "future" not in out and "donepast" not in out
+    assert "undated" not in out
+    assert main(["--db", db, "list"]) == 0
+    # ids are one digit, so the S cell sits at column 4 (ID width 2 + two spaces).
+    rows = {line.rsplit("  ", 1)[-1]: line[4] for line in capsys.readouterr().out.splitlines()[1:]}
+    assert rows == {"past": "!", "future": " ", "donepast": "x", "undated": " "}
+
+
+def test_format_tasks_widths_and_empty():
+    now = datetime.now(timezone.utc)
+    tasks = [Task(id=7, title="a", created_at=now), Task(id=100, title="b", created_at=now)]
+    assert format_tasks(tasks) == " ID  S  DUE  TITLE\n  7     -    a\n100     -    b"
+    assert format_tasks([]) == "No tasks."
+
+
+@pytest.mark.parametrize(
+    "due", ["2030-01-01T10:00:00+02:00", "2030-01-01T10:00:00Z", "2030-01-01"]
+)
+def test_due_accepted(db, due):
+    assert main(["--db", db, "add", "x", "--due", due]) == 0
+
+
+def test_no_command_exits_2():
+    with pytest.raises(SystemExit) as ei:
+        main([])
+    assert ei.value.code == 2
+
+
+def test_default_db_in_cwd(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert main(["add", "here"]) == 0
     assert (tmp_path / "todo.db").exists()
 
 
-def test_command_required(capsys):
-    with pytest.raises(SystemExit) as e:
-        main([])
-    assert e.value.code == 2
-
-
-def test_module_entry_point(tmp_path):
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
-    r = subprocess.run(
-        [sys.executable, "-m", "todo", "--db", str(tmp_path / "m.db"), "add", "hi"],
-        capture_output=True, text=True, env=env,
+def test_python_dash_m(tmp_path):
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    proc = subprocess.run(
+        [sys.executable, "-m", "todo", "--db", str(tmp_path / "s.db"), "add", "hi"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=10,
     )
-    assert r.returncode == 0, r.stderr
-    assert "Added task 1: hi" in r.stdout
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout == "Added task 1: hi\n"
+
+
+def test_unexpected_error_propagates(db, monkeypatch):
+    async def boom(self, *a, **k):
+        raise KeyError("x")
+
+    monkeypatch.setattr(TaskStore, "list", boom)
+    with pytest.raises(KeyError):
+        main(["--db", db, "list"])
+
+
+def test_single_writer_style_cli_uses_run_result(monkeypatch, capsys):
+    async def fake_run(args):
+        return "SENTINEL"
+
+    monkeypatch.setattr(cli, "run", fake_run)
+    assert main(["list"]) == 0
+    assert capsys.readouterr().out == "SENTINEL\n"
+
+
+def test_help_texts(monkeypatch, capsys):
+    monkeypatch.setenv("COLUMNS", "200")
+
+    def helptext(argv):
+        with pytest.raises(SystemExit) as ei:
+            parse_arguments(argv)
+        assert ei.value.code == 0
+        return capsys.readouterr().out
+
+    top = helptext(["--help"])
+    for s in (
+        "A small to-do list.",
+        "SQLite database file (default: todo.db in the current directory)",
+        "add a task",
+        "list tasks",
+        "mark a task as done",
+        "remove a task",
+    ):
+        assert s in top
+    add = helptext(["add", "--help"])
+    assert "task title" in add
+    assert "due time, ISO-8601 (times without a UTC offset are local time)" in add
+    assert "only tasks that are not done and past due" in helptext(["list", "--help"])
