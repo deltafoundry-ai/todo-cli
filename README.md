@@ -9,7 +9,7 @@ Requires Python 3.11 or newer.
 
 ```sh
 pip install -e .            # installs the `todo` command
-pip install -e '.[test]'    # also installs pytest
+pip install -e '.[dev]'     # also installs pytest and pytest-timeout
 ```
 
 ## Usage
@@ -54,7 +54,7 @@ offset is interpreted as **local time**. Times are stored in UTC.
 
 ### Exit status
 
-`0` on success, `1` for runtime errors (unknown task id, empty title,
+`0` on success, `1` for runtime errors (unknown task id, empty or blank title,
 unusable database file), `2` for invalid command-line arguments.
 
 ## Tasks
@@ -62,7 +62,7 @@ unusable database file), `2` for invalid command-line arguments.
 | field        | description                                |
 |--------------|--------------------------------------------|
 | `id`         | integer, assigned by SQLite, never reused  |
-| `title`      | non-empty string                           |
+| `title`      | string, not empty or only whitespace       |
 | `done`       | boolean                                    |
 | `created_at` | UTC datetime, set when the task is added   |
 | `due_at`     | optional UTC datetime                      |
@@ -70,7 +70,7 @@ unusable database file), `2` for invalid command-line arguments.
 ## Development
 
 ```sh
-pip install -e '.[test]'
+pip install -e '.[dev]'
 pytest
 ```
 
