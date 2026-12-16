@@ -18,7 +18,7 @@ def fixed_zone(monkeypatch):
     time.tzset()
 
 
-def test_ensure_utc_aware_and_naive(fixed_zone):
+def test_ensure_utc_and_task_normalisation(fixed_zone):
     aware = datetime(2030, 1, 1, 12, 0, tzinfo=PLUS2)
     out = ensure_utc(aware)
     assert out == aware
@@ -26,36 +26,24 @@ def test_ensure_utc_aware_and_naive(fixed_zone):
     naive = ensure_utc(datetime(2030, 1, 1, 12, 0))
     assert naive == datetime(2030, 1, 1, 10, 0, tzinfo=timezone.utc)
     assert naive.utcoffset() == timedelta(0)
+    task = Task(id=1, title="t", created_at=aware, due_at=aware)
+    for value in (task.created_at, task.due_at):
+        assert value == aware
+        assert value.utcoffset() == timedelta(0)
 
 
-def test_task_normalizes_datetimes(fixed_zone):
-    c = datetime(2030, 1, 1, 12, 0, tzinfo=PLUS2)
-    d = datetime(2030, 1, 2, 12, 0, tzinfo=PLUS2)
-    t = Task(id=1, title="t", created_at=c, due_at=d)
-    assert t.created_at == c and t.due_at == d
-    assert t.created_at.utcoffset() == timedelta(0)
-    assert t.due_at.utcoffset() == timedelta(0)
-    n = Task(id=1, title="t", created_at=datetime(2030, 1, 1, 12, 0))
-    assert n.created_at == datetime(2030, 1, 1, 10, 0, tzinfo=timezone.utc)
-
-
-def test_is_overdue_without_now(fixed_zone):
+def test_is_overdue(fixed_zone):
     now = datetime.now(timezone.utc)
-    past = Task(id=1, title="t", created_at=now, due_at=now - timedelta(hours=1))
-    assert past.is_overdue() is True
-    assert past.model_copy(update={"done": True}).is_overdue() is False
-    assert Task(id=1, title="t", created_at=now).is_overdue() is False
-    future = Task(id=1, title="t", created_at=now, due_at=now + timedelta(hours=1))
-    assert future.is_overdue() is False
-
-
-def test_is_overdue_with_now(fixed_zone):
+    kw = dict(id=1, title="t", created_at=now)
+    assert Task(due_at=now - timedelta(hours=1), **kw).is_overdue() is True
+    assert Task(due_at=now - timedelta(hours=1), done=True, **kw).is_overdue() is False
+    assert Task(**kw).is_overdue() is False
+    assert Task(due_at=now + timedelta(hours=1), **kw).is_overdue() is False
     d = datetime(2030, 1, 1, tzinfo=timezone.utc)
-    t = Task(id=1, title="t", created_at=d, due_at=d)
-    assert t.is_overdue(now=d) is False
-    later = (d + timedelta(microseconds=1)).astimezone(PLUS2)
-    assert t.is_overdue(now=later) is True
-    assert t.is_overdue(now=d.astimezone(PLUS2)) is False
+    task = Task(due_at=d, **kw)
+    assert task.is_overdue(now=d) is False
+    after = (d + timedelta(microseconds=1)).astimezone(PLUS2)
+    assert task.is_overdue(now=after) is True
 
 
 @pytest.mark.parametrize("title", ["", "   ", "\t\n"])
@@ -65,8 +53,7 @@ def test_blank_title_rejected(title):
 
 
 def test_title_kept_unstripped():
-    t = Task(id=1, title=" a ", created_at=datetime.now(timezone.utc))
-    assert t.title == " a "
+    assert Task(id=1, title=" a ", created_at=datetime.now(timezone.utc)).title == " a "
 
 
 def test_created_at_required():

@@ -1,6 +1,4 @@
-"""Asynchronous SQLite-backed task storage."""
-
-from __future__ import annotations
+"""Asynchronous SQLite storage for tasks."""
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,7 +20,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 _FORMAT = "%Y-%m-%dT%H:%M:%S.%f+00:00"
 
 
-def _format(value: datetime) -> str:
+def _fmt(value: datetime) -> str:
     return ensure_utc(value).strftime(_FORMAT)
 
 
@@ -32,7 +30,7 @@ def _to_task(row: aiosqlite.Row) -> Task:
         title=row["title"],
         done=bool(row["done"]),
         created_at=datetime.fromisoformat(row["created_at"]),
-        due_at=datetime.fromisoformat(row["due_at"]) if row["due_at"] is not None else None,
+        due_at=None if row["due_at"] is None else datetime.fromisoformat(row["due_at"]),
     )
 
 
@@ -41,22 +39,22 @@ class TaskStore:
         self._path = path
         self._db: aiosqlite.Connection | None = None
 
-    async def __aenter__(self) -> TaskStore:
-        db = await aiosqlite.connect(str(self._path))
+    async def __aenter__(self) -> "TaskStore":
+        conn = await aiosqlite.connect(str(self._path))
         try:
-            db.row_factory = aiosqlite.Row
-            await db.execute(SCHEMA)
-            await db.commit()
+            conn.row_factory = aiosqlite.Row
+            await conn.execute(SCHEMA)
+            await conn.commit()
         except BaseException:
-            await db.close()
+            await conn.close()
             raise
-        self._db = db
+        self._db = conn
         return self
 
     async def __aexit__(self, exc_type, exc, tb) -> None:
-        db, self._db = self._db, None
-        if db is not None:
-            await db.close()
+        conn, self._db = self._db, None
+        if conn is not None:
+            await conn.close()
 
     @property
     def db(self) -> aiosqlite.Connection:
@@ -64,31 +62,24 @@ class TaskStore:
             raise RuntimeError("TaskStore is not open; use 'async with'")
         return self._db
 
-    async def _fetch(self, task_id: int) -> Task | None:
-        async with self.db.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)) as cur:
-            row = await cur.fetchone()
-        return _to_task(row) if row is not None else None
-
     async def add(self, title: str, due_at: datetime | None = None) -> Task:
         created_at = datetime.now(timezone.utc)
-        task = Task(id=0, title=title, created_at=created_at, due_at=due_at)
-        cur = await self.db.execute(
+        Task(id=0, title=title, created_at=created_at, due_at=due_at)
+        cursor = await self.db.execute(
             "INSERT INTO tasks (title, done, created_at, due_at) VALUES (?, 0, ?, ?)",
-            (
-                task.title,
-                _format(task.created_at),
-                _format(task.due_at) if task.due_at is not None else None,
-            ),
+            (title, _fmt(created_at), None if due_at is None else _fmt(due_at)),
         )
-        task_id = cur.lastrowid
-        await cur.close()
+        task_id = cursor.lastrowid
+        await cursor.close()
         await self.db.commit()
-        stored = await self._fetch(task_id)
-        assert stored is not None
-        return stored
+        task = await self.get(task_id)
+        assert task is not None
+        return task
 
     async def get(self, task_id: int) -> Task | None:
-        return await self._fetch(task_id)
+        async with self.db.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)) as cur:
+            row = await cur.fetchone()
+        return None if row is None else _to_task(row)
 
     async def list(self, overdue: bool = False, now: datetime | None = None) -> list[Task]:
         if overdue:
@@ -96,24 +87,24 @@ class TaskStore:
                 now = datetime.now(timezone.utc)
             sql = (
                 "SELECT * FROM tasks WHERE done = 0 AND due_at IS NOT NULL AND due_at < ? "
-                "ORDER BY due_at, id"
+                "ORDER BY due_at ASC, id ASC"
             )
-            params: tuple = (_format(now),)
+            params: tuple = (_fmt(now),)
         else:
-            sql = "SELECT * FROM tasks ORDER BY id"
+            sql = "SELECT * FROM tasks ORDER BY id ASC"
             params = ()
         async with self.db.execute(sql, params) as cur:
             rows = await cur.fetchall()
-        return [_to_task(row) for row in rows]
+        return [_to_task(r) for r in rows]
 
     async def mark_done(self, task_id: int) -> Task | None:
         await self.db.execute("UPDATE tasks SET done = 1 WHERE id = ?", (task_id,))
         await self.db.commit()
-        return await self._fetch(task_id)
+        return await self.get(task_id)
 
     async def remove(self, task_id: int) -> bool:
-        cur = await self.db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
-        deleted = cur.rowcount > 0
-        await cur.close()
+        cursor = await self.db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+        deleted = cursor.rowcount > 0
+        await cursor.close()
         await self.db.commit()
         return deleted
