@@ -1,6 +1,4 @@
-"""The Task domain model and UTC time normalization."""
-
-from __future__ import annotations
+"""Domain model: the Task and UTC normalisation."""
 
 from datetime import datetime, timezone
 
@@ -23,10 +21,8 @@ class Task(BaseModel):
 
     @field_validator("created_at", "due_at")
     @classmethod
-    def _normalize_utc(cls, value: datetime | None) -> datetime | None:
-        if value is None:
-            return None
-        return ensure_utc(value)
+    def _to_utc(cls, value: datetime | None) -> datetime | None:
+        return None if value is None else ensure_utc(value)
 
     @field_validator("title")
     @classmethod

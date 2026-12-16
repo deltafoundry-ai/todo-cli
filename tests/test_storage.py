@@ -25,7 +25,7 @@ def run(coro):
     return asyncio.run(coro)
 
 
-def test_add_blank_titles_write_nothing():
+def test_invalid_title_writes_nothing():
     async def go():
         async with TaskStore(":memory:") as s:
             for title in ("", "   "):
@@ -67,67 +67,70 @@ def test_persists_across_stores(tmp_path):
     async def go():
         async with TaskStore(path) as s:
             await s.add("x", due)
-        async with TaskStore(path) as s2:
-            tasks = await s2.list()
+        async with TaskStore(path) as s:
+            tasks = await s.list()
             assert [(t.title, t.due_at) for t in tasks] == [("x", due)]
 
     run(go())
 
 
-def test_due_time_zone_roundtrip(fixed_zone):
+def test_due_time_round_trip_in_zone(fixed_zone):
+    aware = datetime(2030, 1, 1, 12, 0, tzinfo=PLUS2)
+
     async def go():
         async with TaskStore(":memory:") as s:
-            aware = datetime(2030, 1, 1, 12, 0, tzinfo=PLUS2)
-            t = await s.add("a", aware)
-            assert t.due_at == aware and t.due_at.utcoffset() == timedelta(0)
-            n = await s.add("b", datetime(2030, 1, 1, 12, 0))
-            assert n.due_at == datetime(2030, 1, 1, 10, 0, tzinfo=timezone.utc)
-            assert n.due_at.utcoffset() == timedelta(0)
+            a = await s.add("a", aware)
+            b = await s.add("b", datetime(2030, 1, 1, 12, 0))
+            ra, rb = await s.get(a.id), await s.get(b.id)
+            assert ra.due_at == aware and ra.due_at.utcoffset() == timedelta(0)
+            assert rb.due_at == datetime(2030, 1, 1, 10, 0, tzinfo=timezone.utc)
+            assert rb.due_at.utcoffset() == timedelta(0)
 
     run(go())
 
 
 def test_overdue_boundaries():
     base = datetime(2030, 1, 1, tzinfo=timezone.utc)
-    ms = lambda n: timedelta(milliseconds=n)  # noqa: E731
 
     async def go():
         async with TaskStore(":memory:") as s:
-            await s.add("first", base)
-            await s.add("second", base + ms(500))
-            assert [t.title for t in await s.list(overdue=True, now=base + ms(100))] == ["first"]
+            await s.add("a", base)
+            await s.add("b", base + timedelta(milliseconds=500))
+            now = base + timedelta(milliseconds=100)
+            assert [t.id for t in await s.list(overdue=True, now=now)] == [1]
             assert await s.list(overdue=True, now=base) == []
-            at2 = (base + ms(100)).astimezone(PLUS2)
-            assert [t.title for t in await s.list(overdue=True, now=at2)] == ["first"]
+            assert [t.id for t in await s.list(overdue=True, now=now.astimezone(PLUS2))] == [1]
 
     run(go())
 
 
-def test_stored_format():
+def test_stored_text_format():
+    due = datetime(2030, 1, 1, tzinfo=timezone.utc)
+
     async def go():
         async with TaskStore(":memory:") as s:
-            await s.add("x", datetime(2030, 1, 1, tzinfo=timezone.utc))
+            await s.add("a", due)
             async with s.db.execute("SELECT due_at, created_at FROM tasks") as cur:
                 row = await cur.fetchone()
-            assert row["due_at"] == "2030-01-01T00:00:00.000000+00:00"
-            assert re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}\+00:00$", row["created_at"])
+            assert row[0] == "2030-01-01T00:00:00.000000+00:00"
+            assert re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}\+00:00$", row[1])
 
     run(go())
 
 
-def test_list_and_overdue_ordering():
+def test_list_ordering():
     now = datetime.now(timezone.utc)
     day = timedelta(days=1)
-    same = now - 3 * day
 
     async def go():
         async with TaskStore(":memory:") as s:
             await s.add("1")
             await s.add("2", now - day)
             await s.add("3", now + day)
-            t4 = await s.add("4", now - day)
-            await s.mark_done(t4.id)
+            await s.add("4", now - day)
+            await s.mark_done(4)
             await s.add("5", now - 31 * day)
+            same = now - 3 * day
             await s.add("6", same)
             await s.add("7", same)
             assert [t.id for t in await s.list()] == [1, 2, 3, 4, 5, 6, 7]
@@ -171,27 +174,23 @@ def test_remove():
     run(go())
 
 
-def test_db_raises_when_not_open(tmp_path):
+def test_db_not_open(tmp_path):
     def check(store):
         with pytest.raises(RuntimeError) as info:
             store.db
+        assert type(info.value) is RuntimeError
         assert str(info.value) == NOT_OPEN
 
-    check(TaskStore(tmp_path / "a.db"))
-
-    async def normal():
-        store = TaskStore(tmp_path / "b.db")
+    async def go():
+        store = TaskStore(tmp_path / "a.db")
+        check(store)
         async with store:
             assert store.db is not None
-        return store
+        check(store)
+        store2 = TaskStore(tmp_path / "b.db")
+        with pytest.raises(KeyError):
+            async with store2:
+                raise KeyError("boom")
+        check(store2)
 
-    check(run(normal()))
-
-    async def excepting():
-        store = TaskStore(tmp_path / "c.db")
-        with pytest.raises(ValueError):
-            async with store:
-                raise ValueError("boom")
-        return store
-
-    check(run(excepting()))
+    run(go())

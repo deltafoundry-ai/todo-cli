@@ -255,3 +255,89 @@ synthesis verbatim. The quoted string was checked equal to §4.4's block.
 *   The upper bound to the microsecond (an observation): M2 carries the literal bound, and a build
     that derives it from `datetime.max` is unlikely. The build review reads the bound.
 *   Rows stored by v0.1.0 or v0.1.1 inside the margin: not migrated, as decided at `7433311`.
+
+## 2026-12-16 — Amendment at the todo-56-7 close packet
+
+`todo-56-7` reproduced the contract, and every amendment since todo-56-6 held on it. Its build
+review (`AR_MODE2_BUILDREVIEW_todo-56-7.md`) found two LOW items. The Operator decided each. No
+behaviour changes. The tests and the gate step reach the code only through the next build.
+
+| finding | amendment |
+|---|---|
+| AR4-1 §6 says the database error is one `todo: error:` line and cites #20, but #20 and gate step 4 pinned only its prefix. The oracle's suite held the line count, and the promotion of todo-56-7 drops it: a second line on standard error (a "hint") passed the build's suite and the gate | #20 and gate step 4 require one line ending in `\n`; the golden's error-line must-carry says the prefix is asserted on that one line. §6 no longer cites #33 for the one-line rule: #33's refusal is argparse's, two lines with `usage:` |
+| O3 the upper bound held only to the second: a bound of `9999-12-30T23:59:59.999999` passed every test and the gate | #26 and the golden accept `9999-12-30T23:59:59.999999Z` |
+
+Both were prototyped on a scratch copy of the build. The amended #20 passes on the build and
+fails on the reviewer's second-line mutant (W-10). The new #26 value is accepted by the build and
+refused by the microsecond-bound mutant (P2-01).
+
+AR4-2, the README's closed-output line, is the README's, not the directive's: §4.4 already scopes
+the quiet `1` to "while `main` prints". The README is narrowed at the promotion of todo-56-7.
+
+### Declined
+
+*   Re-applying the oracle's `test_unusable_database` beside the promoted suite, to keep AR4-1's
+    guard in v0.1.2: `tests/` is build-owned, and release refuses a change after promotion. The
+    property is unguarded from v0.1.2 until the next build; no known build breaks it.
+*   Migrating, or showing, rows that v0.1.0 or v0.1.1 stored inside the margin (O2): as decided at
+    `7433311`. A release note names the work-around.
+
+## 2026-12-16 — Amendment after v0.1.2: due times before year 1000
+
+A finding from outside the method: the Framework Architect ran v0.1.2's suite in a Linux container
+(`python:3.12-slim`), and #26 failed with `ValueError: Invalid isoformat string:
+'1-01-02T00:00:00.000000+00:00'`. The todo-56-6 pre-review had observed the `%Y` padding, and that
+close packet declined it as out of scope for a host-direct project. `pyproject.toml` allows Python
+`>=3.11` and the README names no platform, so the decline was wrong.
+
+What was verified, in the local `python:3.11`, `3.12`, `3.13` and `3.15` images (no network) and on
+the host:
+- On Linux, Python 3.11 to 3.13 format a year below 1000 without padding (`1-01-02T…`), and
+  `fromisoformat` cannot read it back. Python 3.15 pads on Linux and on macOS. 3.14 was not tested.
+- With v0.1.2 on Linux 3.12, `add --due 0999-06-01T00:00:00Z` commits the row and then ends in that
+  `ValueError`. Every later `list` fails until the task is removed. As text, such a year also
+  orders after later years, so the overdue comparison would be wrong too.
+- The host (macOS, 3.15) pads, so no build, gate or review here could see it.
+
+### Behaviour decision (the Operator's)
+
+*   **The lower bound moves to `1000-01-02T00:00:00+00:00` (§4.4, §6, §7.1 #26, #33).** Every
+    accepted due time then has a four-digit year, in UTC and, with real offsets under a day, in any
+    local zone. `%Y` formats it alike on every platform, and the text order stays the time order.
+    #26 accepts `1000-01-02T00:00:00Z`; #33 refuses `1000-01-01T23:59:59Z` and the naive
+    `1000-01-02T01:00` (SD01-21's case, moved). #33's `0001-01-01T00:30` stays, for the
+    `ValueError` arm.
+*   Prototyped on a scratch copy with the bound moved: 7 of 7 cases pass on the host and on Linux
+    3.11 and 3.12. v0.1.2's code fails 3 of them on the host, so the guard needs no Linux run.
+
+### Declined
+
+*   Formatting the year padded whatever the platform (stored text by `isoformat`, the `DUE` cell's
+    year padded by hand). It passed 53 of 53 on Linux 3.11, 3.12 and on the host, but on this host
+    only a Linux run of the suite tells it from `strftime`, so its guard would need a container.
+*   A gate step that runs the suite on Linux with Python 3.11 (Operator, "not now"): it needs Docker
+    and network. Revisit if another platform gap appears.
+*   Rows that v0.1.x stored on Linux with a year below 1000: not migrated, as at `7433311`. They
+    break `list` until removed by id.
+*   A Linux-only warning, "Event loop is closed", seen in the 3.11 and 3.12 runs: a warning, not a
+    failure, and not examined.
+
+## 2026-12-16 — Amendment after the todo-56-8 pre-review
+
+The pre-review of `todo-56-8` (`AR_MODE1_PREREVIEW_todo-56-8.md`) found the plan faithful to
+`a3572ae` and `225cb3e`, with one LOW guard gap and one observation. The Operator had both acted
+on before the build. The plan carries them by a `plan:` hand-edit. No behaviour changes.
+
+| item | amendment |
+|---|---|
+| SD01-23 the lower bound moved at `225cb3e` was pinned only to the second: #26 accepts `1000-01-02T00:00:00Z` and #33 refused `1000-01-01T23:59:59Z`, so any bound between them passed | #33 and the golden refuse `1000-01-01T23:59:59.999999Z`, as O3 did for the upper bound at `a3572ae` |
+| observation: §6's "on any platform" is wider than any guard checks. On Windows, CPython's local-time conversion refuses times before 1970, so `list` over a year-1000 due time may fail there (inferred, not verified) | §6 says "on Linux and macOS" |
+
+The new #33 value was prototyped on a scratch copy with the bound at `1000-01-02`: all cases pass.
+With the bound half a second early, only the new value fails.
+
+### Declined
+
+*   A README line naming the supported platforms: the Operator kept the README as it is.
+*   Verifying the Windows behaviour: no Windows host is at hand. §6 now claims only what the
+    project's hosts and the Linux runs of `225cb3e` exercised.
