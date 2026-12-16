@@ -56,8 +56,8 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    Contract §7.1 #17–#34.
    *Must-carry:* the CLI signature pair is `parse_arguments(argv: list[str] | None = None) -> argparse.Namespace`
    and a synchronous `main(argv: list[str] | None = None) -> int` that runs
-   `print(asyncio.run(run(args)))`. `main` does not catch `SystemExit`: an invalid command line
-   exits `2` through argparse.
+   `asyncio.run(run(args))`. `main` does not catch `SystemExit`: an invalid command line exits `2`
+   through argparse.
    *Must-carry:* the error lines, each on standard error, each returning `1`. Asserted by
    equality: `todo: error: no task with id {id}` and `todo: error: title must not be empty`.
    Asserted by prefix, since `{exc}` is SQLite's wording:
@@ -73,8 +73,9 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    *Must-carry:* `add "   "` fails exactly as `add ""` does: standard error
    `todo: error: title must not be empty`, exit `1`, no task added. REQUIRED test, by property:
    both return `1` with that line, and `list` then prints `No tasks.`
-   *Must-carry:* `main` catches only `CliError`, `sqlite3.Error` and `OSError`. REQUIRED test, by
-   property: with `TaskStore.list` patched to raise `KeyError`, `main` raises `KeyError`.
+   *Must-carry:* `main` catches `CliError` and `sqlite3.Error` around `run`, `BrokenPipeError`
+   around the `print`, and nothing else. REQUIRED test, by property: with `TaskStore.list` patched
+   to raise `KeyError`, `main` raises `KeyError`.
    *Must-carry:* the output lines `Added task {id}: {title}`, `Completed task {id}: {title}`,
    `Removed task {id}` and `No tasks.`
    *Must-carry:* the `--due` error text

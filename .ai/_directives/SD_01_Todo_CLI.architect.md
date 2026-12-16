@@ -125,3 +125,25 @@ line, `usage: todo add [-h] [--due DATETIME] title`, always does. It now says
     build does it and v0 did not, but no caller could be found that tells the difference.
 *   Closing §2's list of test files: the build wrote no `conftest.py`.
 *   Adding `pytest-asyncio` (M1's future-improvement line): the tests use `asyncio.run`.
+
+## 2026-12-15 — Amendment while preparing todo-56-6: two golden lines `4141bab` missed
+
+Reading todo-56-6's plan against the contract found that M2's carried text, copied verbatim from
+the golden, contradicted §4.4 as amended at `4141bab` in two lines. `4141bab` rewrote `main`'s
+printing and dropped its `OSError` arm in the contract and added the golden must-carry that says so,
+but left two older golden lines standing:
+
+*   "`main` catches only `CliError`, `sqlite3.Error` and `OSError`" (from `ca71577`), which also
+    contradicted the new must-carry in the same bullet ("it does not catch `OSError`");
+*   "a synchronous `main` … that runs `print(asyncio.run(run(args)))`", the shape before
+    `4141bab`, in which `print` sat inside the database `try`.
+
+The carried text governs a milestone's specification where they differ, so M2's coding agent could
+have kept an `OSError` arm. No gate step tells the difference, and #30 still passes. The golden
+now says `main` catches `CliError` and `sqlite3.Error` around `run`, `BrokenPipeError` around the
+`print`, and nothing else, as §4.4 does, and that `main` runs `asyncio.run(run(args))`; the
+printing is the next must-carry's. The contract is unchanged.
+
+The Operator decided the amendment, and chose to carry it into todo-56-6's plan by a `plan:`
+hand-edit commit in the build rather than a third plan: only M2's carried text changes, and
+M2's synthesized specification already matched §4.4.
