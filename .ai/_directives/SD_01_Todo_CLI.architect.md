@@ -227,3 +227,31 @@ All pass there, and each fails on the drift it targets:
 *   Re-applying v0.1.0's `test_table_example_utc` beside the promoted suite: `tests/` is
     build-owned, so a change after promotion is refused at release. The new #22 restores the
     guard in the next build, and gate step 3 holds it meanwhile.
+
+## 2026-12-16 — Amendment after the todo-56-7 pre-review
+
+The pre-review of `todo-56-7` (`AR_MODE1_PREREVIEW_todo-56-7.md`) found the plan faithful to
+`7433311`, with two LOW guard gaps. The Operator had both amended before the build, and the plan
+carries them by a `plan:` hand-edit. No behaviour changes.
+
+| finding | amendment |
+|---|---|
+| SD01-21 B1's margin was tested only with aware values, so a build that compares a naive value as if it were UTC (the obvious repair of a `TypeError`) passed every test and gate step, and re-admitted AR3-1's traceback | #33 adds the naive `0001-01-02T01:00`, whose UTC instant in the fixed zone is `0001-01-01T23:00:00Z`; §4.4 and the golden say the instant is the one `ensure_utc` gives |
+| SD01-22 M2's synthesizer dropped §4.4's example table, which #22 asserts "exactly", so a #22 built from a derived string would guard nothing after promotion | the golden's list-table must-carry quotes the three lines as one string, with the trailing newline |
+
+The new case was prototyped in the fixed zone beside §4.4 as stated: §4.4 refuses it by the margin,
+and the naive-as-UTC drift accepts it. On every value #26 and #33 already held, the two agree, so
+only this case kills the drift. In the fixed zone the upper end has no naive value that reaches the
+margin: a naive `9999-12-31` value fails conversion. One lower case kills the drift at both ends,
+which it treats alike.
+
+The table is quoted rather than prescribed by a planner rule, because carried text survives
+synthesis verbatim. The quoted string was checked equal to §4.4's block.
+
+### Declined
+
+*   A west-zone case for the upper end: §5.3 allows another zone only where a test says so, and the
+    lower case already kills the drift.
+*   The upper bound to the microsecond (an observation): M2 carries the literal bound, and a build
+    that derives it from `datetime.max` is unlikely. The build review reads the bound.
+*   Rows stored by v0.1.0 or v0.1.1 inside the margin: not migrated, as decided at `7433311`.

@@ -166,7 +166,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     raises `argparse.ArgumentTypeError(f"invalid ISO-8601 datetime: {text!r} (example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)")`. `@produces: SD-01/cli.iso_datetime`
     When the parsed value is one `ensure_utc` cannot convert (it raises `ValueError` or
     `OverflowError`, as for a time that falls before year 1 or after year 9999 in UTC), or one whose
-    UTC instant is before `0001-01-02T00:00:00+00:00` or not before `9999-12-31T00:00:00+00:00`,
+    UTC instant, as `ensure_utc` gives it, is before `0001-01-02T00:00:00+00:00` or not before
+    `9999-12-31T00:00:00+00:00`,
     `iso_datetime` raises `argparse.ArgumentTypeError(f"due time out of range: {text!r}")`. Every
     due time it accepts can therefore be shown in any local time zone. The value it returns is
     `datetime.fromisoformat(text)` unconverted: an aware value keeps its offset, and a naive value
@@ -424,7 +425,7 @@ unless it says otherwise:
     `rm -9223372036854775809` each return `1` with standard error exactly `todo: error: no task with id <the id as given>\n`, and no
     `Traceback`; `done 9223372036854775807` returns `1` with the same line for its id.
 33. In the fixed zone, for `value` each of `0001-01-01T00:30`, `9999-12-31T23:30:00-01:00`,
-    `9999-12-31T00:00:00Z` and `0001-01-01T23:59:59Z`,
+    `9999-12-31T00:00:00Z`, `0001-01-01T23:59:59Z` and `0001-01-02T01:00`,
     `main(["--db", db, "add", "x", "--due", value])` raises `SystemExit` with code `2`, standard
     error contains `f"due time out of range: {value!r}"` and not `title must not be empty`, and
     `list` afterwards prints exactly `No tasks.`
