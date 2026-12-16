@@ -140,8 +140,11 @@ CREATE TABLE IF NOT EXISTS tasks (
     `datetime.fromisoformat`. `done` holds `0` or `1`.
 *   **`TaskStore(path: str | Path)`** is an async context manager. `__aenter__` opens one
     `aiosqlite` connection to `str(path)`, sets `row_factory = aiosqlite.Row`, executes the schema,
-    commits, and returns the store. `__aexit__` closes the connection and clears it on every exit
-    path, so `.db` raises once the `async with` block has exited.
+    commits, and returns the store. When opening the connection fails, `__aenter__` re-raises the
+    error only after that connection's `aiosqlite` worker thread has ended: the `Connection` that
+    `aiosqlite.connect` returns holds it as `_thread`, joined off the event loop (for example
+    `await asyncio.to_thread(connection._thread.join, 5)`). `__aexit__` closes the connection and
+    clears it on every exit path, so `.db` raises once the `async with` block has exited.
 *   **`TaskStore.db`** is a property that returns the open connection, and raises
     `RuntimeError("TaskStore is not open; use 'async with'")` when the store is not open. `@produces: SD-01/TaskStore.db`
 *   **Methods**, all `async`; each that writes commits before it returns:
@@ -373,7 +376,11 @@ Each item is a REQUIRED test, stated by the property it asserts. "In the fixed z
 15. `remove(1)` is `True`, a second `remove(1)` is `False`, and `list()` is then `[]`.
 16. `TaskStore(path).db` raises `RuntimeError("TaskStore is not open; use 'async with'")`, compared
     by type and message, on a store that was never opened, after its `async with` block exits
-    normally, and after its `async with` block exits by an exception raised inside it.
+    normally, and after its `async with` block exits by an exception raised inside it. With
+    `aiosqlite.core._connection_worker_thread` patched so that its queue's `get` sleeps `0.3` s
+    before returning each item after the first, `asyncio.run` of
+    `async with TaskStore(<tmp_path>/nope/x.db)` raises `sqlite3.Error`, and when it has raised, no
+    thread but the main thread is alive.
 
 **Command line (`tests/test_cli.py`)**, each through `main([...])` on a `tmp_path` database
 unless it says otherwise:
@@ -382,7 +389,7 @@ unless it says otherwise:
     and standard error ends with
     `invalid ISO-8601 datetime: 'next tuesday' (example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)\n`.
 18. `done 7` and `rm 7` on an empty database each return `1` with standard error exactly
-    `todo: error: no task with id 7\n`.
+    `todo: error: no task with id 7\n`; and `CliError` is a subclass of `Exception`.
 19. `add ""` and `add "   "` each return `1` with standard error exactly
     `todo: error: title must not be empty\n`, and `list` afterwards prints exactly `No tasks.`
 20. `--db <tmp_path>/nope/x.db list` (a directory that does not exist) returns `1`; standard

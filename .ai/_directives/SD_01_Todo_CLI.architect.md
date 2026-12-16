@@ -341,3 +341,42 @@ With the bound half a second early, only the new value fails.
 *   A README line naming the supported platforms: the Operator kept the README as it is.
 *   Verifying the Windows behaviour: no Windows host is at hand. §6 now claims only what the
     project's hosts and the Linux runs of `225cb3e` exercised.
+
+## 2026-12-16 — Amendment at the todo-56-8 close packet
+
+`todo-56-8` reproduced the contract, and every amendment since todo-56-7 held on it. Its build
+review (`AR_MODE2_BUILDREVIEW_todo-56-8.md`) found one MED and one LOW item. The Operator decided
+each. Both reach the code through the next build.
+
+### Behaviour decision
+
+*   **A failed open waits for aiosqlite's worker thread (§4.3, §7.1 #16; AR5-1).** On Linux,
+    `todo --db nope/x.db list` sometimes printed, after its one `todo: error:` line, a thread
+    traceback ending in `RuntimeError: Event loop is closed`: 17 of 200 runs in `python:3.12-slim`,
+    0 of 200 on this host. Every release since v0.1.0 has it. aiosqlite 0.22.1's `_connect`, when
+    `sqlite3.connect` fails, queues its stop item and re-raises without awaiting it. `asyncio.run`
+    then closes the loop, and the worker, a non-daemon thread, posts its result to the closed loop.
+    `__aenter__` now re-raises only after that thread has ended: 0 of 200 on Linux.
+*   **Its guard runs on any host.** #16 slows the worker's queue so that the race always happens,
+    and asserts that no thread but the main thread is alive once the open has raised. Prototyped as
+    a storage test: the todo-56-8 build fails it on this host and on Linux 3.12; the fix passes
+    both.
+*   **The cost, accepted by the Operator:** the rule and its test name aiosqlite internals
+    (`Connection._thread`, `aiosqlite.core._connection_worker_thread`, the queue's `get`), and
+    `pyproject.toml` does not pin aiosqlite. A release of aiosqlite that renames them fails #16
+    loudly, which is the point at which to revisit.
+*   v0.1.3 (todo-56-8) is released with AR5-1 as a known issue, by the Operator's decision.
+
+### Tests tightened, with no change in behaviour
+
+| finding | amendment |
+|---|---|
+| AR5-2 §4.4 states `class CliError(Exception)` but no REQUIRED test held it; `CliError(BaseException)` passed the build's suite and the gate, and only the oracle's unrequired `test_helpers_direct` caught it | #18 adds "`CliError` is a subclass of `Exception`"; the golden carries it in M2 |
+
+### Declined
+
+*   Scoping AR5-1 by a Linux gate step: the forced test holds it on this host.
+*   AR5-2's second half, an extra module in `src/todo/`: gate step 7 holds it, as §6 assigns.
+*   O1, the id guard's order against the store's opening, for the third time: §4.4 says only that
+    the store does not see the id. This build checks it after opening, unlike v0.1.2, so
+    `todo done 99999999999999999999` in an empty directory now leaves a `todo.db`. Kind 3.
