@@ -13,8 +13,12 @@ is to be **v0.1.4**. It has 2 milestones:
 | M1 — Package, Model and Storage | contract §4.1, §4.2, §4.3 | `pyproject.toml` (kept as the tree holds it), `src/todo/__init__.py`, `models.py`, `storage.py`; `tests/test_models.py`, `tests/test_storage.py` | #1–#16 |
 | M2 — Command-Line Interface | contract §4.4, §4.5 | `src/todo/cli.py`, `__main__.py`; `tests/test_cli.py` | #17–#34 |
 
-**The plan commit** is `f540bf5`, made from this repository's `cbf4423`. There is no hand edit, so
-the plan source is `cbf4423`.
+**The plan's commits:**
+- the plan commit `f540bf5`, made from this repository's `cbf4423`;
+- the `plan:` hand-edit `cd45c74`, made after the pre-review. It carries `861448a` (see "After the
+  pre-review" below).
+
+So the plan source is `861448a`.
 
 **`todo-56-9` was not built.** It was planned from `35d1083` and pre-reviewed
 (`AR_MODE1_PREREVIEW_todo-56-9.md`). That review's three findings were amended at `cbf4423`. One of
@@ -39,7 +43,7 @@ carries 12 `@produces` tags.
 
 | # | departure from `todo-56-8` | contract |
 |---|---|---|
-| C1 | when opening the connection, executing the schema or committing fails, `TaskStore.__aenter__` closes the connection, then re-raises only after that connection's `aiosqlite` worker thread has ended, joined off the event loop. On Linux, an unusable `--db` no longer adds a thread traceback ("Event loop is closed") after its one error line. v0.1.3 ships that traceback as a known issue | §4.3, #16 |
+| C1 | when opening the connection, executing the schema or committing raises any exception, `BaseException` included, `TaskStore.__aenter__` closes the connection, then re-raises only after that connection's `aiosqlite` worker thread has ended, joined off the event loop. On Linux, an unusable `--db` no longer adds a thread traceback ("Event loop is closed") after its one error line. v0.1.3 ships that traceback as a known issue | §4.3, #16 |
 | C2 | `aiosqlite>=0.22` (was `>=0.19`): 0.19 to 0.21 have no `Connection._thread`, so C1 cannot run on them | §4.1, gate step 8 |
 | C3 | `pyproject.toml`'s `version` is `0.1.4` (`35d1083`), set in the tree before the build | §4.1, gate step 8 |
 
@@ -49,6 +53,8 @@ carries 12 `@produces` tags.
   raises `sqlite3.DatabaseError`, and no thread but the main thread is alive afterwards (SD01-24).
 - Gate step 4 adds the row `--db notes.txt list` on such a file: exit `1` within `10` s, and one
   line of standard error (SD01-24).
+- #16 adds a third clause after the pre-review: a slowed open, cancelled after `0.05` s, raises
+  `asyncio.CancelledError` and leaves no thread but the main thread alive (SD01-27).
 - Gate step 8 compares `src/todo/__main__.py` with §4.5's block, without its list indent (SD01-26).
 
 **The cost the Operator accepted.** C1's rule and #16 name aiosqlite internals:
@@ -79,9 +85,34 @@ README claim the build contradicts.
 `PLAN_WARNINGS_todo-56-10.md` records the five detectors' replay: **no warnings.** The plan file
 is the golden, and both carried sections are what `_carry_appendices` produces.
 - **Labels.** M2's acceptance criteria carry bold labels that name their §7.1 numbers.
-- **Restated criteria.** Eight are restated rather than verbatim (#19, #22, #23, #24, #26, #30,
-  #31, #33). The record lists each; most are punctuation. **Mode 1:** say whether any restatement
+- **Restated criteria.** Nine are restated rather than verbatim (#19, #22, #23, #24, #26, #30,
+  #31, #32, #33). This brief first said eight, a miscount; your pre-review's table names all nine. The record lists each; most are punctuation. **Mode 1:** say whether any restatement
   narrows what §7.1 asserts.
+
+## After the pre-review
+
+`AR_MODE1_PREREVIEW_todo-56-10.md` found SD01-27 (LOW) and four observations. The Operator had
+SD01-27 amended before the build, at `861448a`, carried by the hand edit `cd45c74`:
+
+| item | answer |
+|---|---|
+| SD01-27 the handler's class unstated; `except Exception` survives | §4.3 and the golden say any exception, `BaseException` included; #16's third clause cancels a slowed open |
+| O-1 blocking join; O-4 the queue wrapper | Mode 2 reads them |
+| O-2 the join on the init path | declined: §4.3 keeps one rule for all three failures |
+| O-3 M2's fixture line names only `Etc/GMT-2` | declined: #22 fails visibly if it is applied there |
+
+The new clause was prototyped on scratch copies of todo-56-8, 5 runs each:
+
+| `__aenter__` | #16 clause 3 (cancelled) |
+|---|---|
+| the promoted code | passes |
+| close, then join, `except BaseException` (C1) | passes |
+| the same with `except Exception` | **fails** (the worker is alive) |
+| join without a close | fails |
+| no handler on the init path | fails |
+
+The `except Exception` form passes clauses 1 and 2. **Mode 2 proves it on the build:** it joins part
+1 of your mutation set.
 
 ## Watch items
 
@@ -98,13 +129,15 @@ that:
      - `join(0)`;
      - join without a close;
      - no close on an init failure;
-     - no handler on the init path.
+     - no handler on the init path;
+     - `except Exception` in place of `except BaseException`.
 
-     Say which ones #16 and gate step 4's new row kill.
+     Say which ones each #16 clause and gate step 4's new row kill.
    - A blocking join on the loop survives everything, by your todo-56-9 O-1. Read it and report it,
      if the build has one.
-2. **#16's two clauses.** Check that they fail independently: a thread one clause leaves should not
-   be the only reason the other fails. Run #16 alone and in the full suite, several times. Check
+2. **#16's three clauses.** Check that they fail independently: a thread one clause leaves should
+   not be the only reason another fails. Check that clause 3 cancels while the open or the schema
+   is still waiting on the slowed worker, not after `__aenter__` has returned. Run #16 alone and in the full suite, several times. Check
    that the patch of `_connection_worker_thread` is undone.
 3. **The non-database file.** Check that `todo --db notes.txt list` leaves `notes.txt` byte for
    byte as it was. The architect saw it unchanged on the promoted code.
