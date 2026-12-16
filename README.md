@@ -54,8 +54,10 @@ offset is interpreted as **local time**. Times are stored in UTC.
 
 ### Exit status
 
-`0` on success, `1` for runtime errors (unknown task id, empty or blank title,
-unusable database file), `2` for invalid command-line arguments.
+`0` on success; `1` for runtime errors (an unknown task id, an empty or blank
+title, an unusable database file) and when standard output is closed before
+`todo` has printed; `2` for invalid command-line arguments, including a due
+time that is not ISO-8601 or is out of range.
 
 ## Tasks
 

@@ -64,3 +64,118 @@ accepted. The Operator chose to amend before building, so the first promoted cod
 | SD01-10 help strings untested | amended: §7.1 #31, by presence under `COLUMNS=200`, since argparse's layout depends on the terminal width |
 | prediction: the placeholder `id` in `add`'s validation | declined: interior, unobservable |
 | R-1 the README names the `test` extra | fixed in the README (not a directive change) |
+
+## 2026-12-15 — Amendment at the todo-56-5 close packet
+
+`todo-56-5` was built from the directive as amended above, passed its gate, and was reviewed twice
+(`AR_MODE1_PREREVIEW_todo-56-5.md`, `AR_MODE2_BUILDREVIEW_todo-56-5.md`). The build reproduced the
+contract faithfully. The reviews found contract-stated values no test read, and three places where
+the contract itself was wrong; v0 behaves the same in all three. The Operator decided each below.
+The behaviour changes reach the code only through the next build.
+
+### Behaviour decisions
+
+*   **An id SQLite cannot hold is an id with no task (§4.4, §7.1 #32; AR2-4).** `type=int` is
+    unbounded, and such an id ended in an `OverflowError` traceback, against §6's own rule that an
+    unknown id is one error line. Reporting it as unknown keeps the exit table true and matches how
+    `done 0` and `done -5` already behave. Rejecting it at parse time (exit 2) was the alternative.
+*   **A due time `ensure_utc` cannot convert is refused while parsing (§4.4, §7.1 #33; AR2-5).** It
+    used to reach the model, fail validation there, and be reported as `title must not be empty`.
+    Refusing it in `iso_datetime` (exit 2, `due time out of range: '…'`) names the right argument
+    and leaves the title message meaning only the title. #33 runs in the fixed zone, where
+    `0001-01-01T00:30` is before year 1 in UTC, so it holds on any host.
+*   **A closed standard output ends `main` quietly with `1` (§4.4, §7.1 #34; AR2-6).** `print` sat
+    inside the database `try`, so `todo list | head -1` on a long list reported
+    `cannot use database …: [Errno 32] Broken pipe`. No database path the reviewer or the architect
+    could find raises `OSError` (SQLite raises its own errors), so the `OSError` arm's only caller
+    was the case it mislabelled: it is dropped. `print(…, flush=True)` makes a closed pipe raise
+    inside `main` rather than at interpreter exit, and pointing standard output at the null device
+    stops Python's second, failing flush from printing `Exception ignored`, the recipe in Python's
+    own documentation on `SIGPIPE`. #34's pipe has its read end closed before the run, so the result
+    does not depend on timing or on the host's pipe size.
+*   **`cli.py`'s `if __name__ == "__main__"` line is no longer prescribed (§4.5; AR2-7).** Nothing
+    calls `python -m todo.cli`; `python -m todo` is the entry point, through `__main__.py`. A
+    prescription with no reader and no test is not kept.
+
+### Tests tightened, with no change in behaviour
+
+| finding | amendment |
+|---|---|
+| AR2-1 / SD01-11 error texts checked by prefix | #17 checks the whole `--due` message; #20 checks the prefix through `{path!r}: `, not SQLite's wording; the golden asserts by equality only the two lines without `{exc}` |
+| AR2-2 / SD01-10 `prog`, metavars | #31 checks `usage: todo `, `--db PATH`, `--due DATETIME`; #27 checks `required: COMMAND` |
+| AR2-3 / SD01-13 default `now` host-dependent | #2 and #13 run in the fixed zone |
+| SD01-12 §5.3's mechanism not held by M2 | §5.3 gives the fixture's code, teardown order included; the golden restates it for M1 and M2 |
+| AR2-7 / SD01-14 exact files unread | §7.2 step 8 byte-compares `pyproject.toml` (any `version`) and `__init__.py` with §4.1 |
+| AR2-7 strict `<`, `now` at an offset | #10 adds `now=base` (not listed) and a `now` at `+02:00` |
+| observation: overdue tie order | #12 adds two tasks due at one instant, listed in id order |
+| observation: #27 could write `todo.db` under a regression | #27 runs after `monkeypatch.chdir(tmp_path)` |
+| W-1 §6 cited §2's module list by reference | §6 names the five modules |
+
+Gate step 4 is tightened the same way, and adds the out-of-range id.
+
+The 12 new or changed tests were prototyped against a scratch copy of the build with the three
+behaviour changes made: all pass, and the build's own 40 tests still pass on that copy. One property
+was corrected by the prototype: #33 first said standard error holds no `title`, but argparse's usage
+line, `usage: todo add [-h] [--due DATETIME] title`, always does. It now says
+`title must not be empty`.
+
+### Declined
+
+*   `__aenter__` closing its connection when the schema step fails (a kind-4 observation): the
+    build does it and v0 did not, but no caller could be found that tells the difference.
+*   Closing §2's list of test files: the build wrote no `conftest.py`.
+*   Adding `pytest-asyncio` (M1's future-improvement line): the tests use `asyncio.run`.
+
+## 2026-12-15 — Amendment while preparing todo-56-6: two golden lines `4141bab` missed
+
+Reading todo-56-6's plan against the contract found that M2's carried text, copied verbatim from
+the golden, contradicted §4.4 as amended at `4141bab` in two lines. `4141bab` rewrote `main`'s
+printing and dropped its `OSError` arm in the contract and added the golden must-carry that says so,
+but left two older golden lines standing:
+
+*   "`main` catches only `CliError`, `sqlite3.Error` and `OSError`" (from `ca71577`), which also
+    contradicted the new must-carry in the same bullet ("it does not catch `OSError`");
+*   "a synchronous `main` … that runs `print(asyncio.run(run(args)))`", the shape before
+    `4141bab`, in which `print` sat inside the database `try`.
+
+The carried text governs a milestone's specification where they differ, so M2's coding agent could
+have kept an `OSError` arm. No gate step tells the difference, and #30 still passes. The golden
+now says `main` catches `CliError` and `sqlite3.Error` around `run`, `BrokenPipeError` around the
+`print`, and nothing else, as §4.4 does, and that `main` runs `asyncio.run(run(args))`; the
+printing is the next must-carry's. The contract is unchanged.
+
+The Operator decided the amendment, and chose to carry it into todo-56-6's plan by a `plan:`
+hand-edit commit in the build rather than a third plan: only M2's carried text changes, and
+M2's synthesized specification already matched §4.4.
+
+## 2026-12-15 — Amendment after the todo-56-6 pre-review
+
+`AR_MODE1_PREREVIEW_todo-56-6.md` found 1 MED and 5 LOW, none blocking. Four were directive gaps
+around this build's own behaviour changes; the other two were synthesis losses in the plan. The
+Operator chose to amend before the build ran, and to carry the amendment into the plan by a `plan:`
+hand-edit.
+
+| finding | amendment |
+|---|---|
+| SD01-15 `main`'s "nothing else" has no test (MED) | #30 is parametrized over `KeyError`, `PermissionError` and `BrokenPipeError` raised by `TaskStore.list`, and adds an `ENOSPC` `OSError` raised by the `print`, errno asserted; §6 names the `print`'s half; the golden's must-carry quotes §6's scope ("a runtime error of §4.4's exit table") |
+| SD01-16 A2's `OverflowError` path | #33 adds the aware `9999-12-31T23:30:00-01:00`, whose conversion raises `OverflowError`; argparse lets that through from a `type=` function |
+| SD01-17 A1's lower bound | #32 adds `rm -9223372036854775809`, which argparse parses as a positional and SQLite cannot bind |
+| SD01-19 no check reads the version; §4.1 showed `0.1.0` | gate step 8 compares `pyproject.toml` with its copy in the build's first commit, version included, and that copy with §4.1's block except its version line; §4.1's version line is `version = "…"`, which cannot be copied as a value and needs no bump; `hard-assets.toml` says to bump before `deltactl init` |
+| SD01-18 §4.1's two fixed files reached M1 only as paraphrase | the golden carries `__init__.py`'s five lines, and says the build leaves `pyproject.toml` byte for byte; the plan's paraphrase is hand-edited |
+| SD01-20 M2 misstated two premises of #22 | plan hand-edit only; no directive change |
+
+Cases were added to existing tests rather than given new numbers, so §7.1 keeps 34 items and the
+golden's ranges and §8 are unchanged.
+
+The new cases were prototyped against a scratch copy of the promoted code with A1–A3 made exactly
+as §4.4 states them, where all pass. Each fails on the drift it targets:
+- `except (sqlite3.Error, OSError)` around `run` fails #30's `PermissionError` and
+  `BrokenPipeError` cases;
+- `except BrokenPipeError` around `run` fails its `BrokenPipeError` case;
+- `except OSError` in place of `BrokenPipeError` around the `print` fails its `ENOSPC` case;
+- a guard on the upper bound only fails #32's new case;
+- `iso_datetime` catching only `ValueError` fails #33's new case.
+
+The `ENOSPC` stream's `fileno()` returns a real file's descriptor, so the drifted `os.dup2` succeeds
+and `main` returns `1` instead of raising; without it, `os.dup2` raises `UnsupportedOperation`, an
+`OSError`, and only the errno assertion would tell the drift apart.
