@@ -141,11 +141,11 @@ CREATE TABLE IF NOT EXISTS tasks (
 *   **`TaskStore(path: str | Path)`** is an async context manager. `__aenter__` opens one
     `aiosqlite` connection to `str(path)`, sets `row_factory = aiosqlite.Row`, executes the schema,
     commits, and returns the store. When opening the connection, executing the schema or committing
-    fails, `__aenter__` first closes the connection (`await connection.close()`, which returns at
-    once when the open itself failed), then re-raises the error only after that connection's
-    `aiosqlite` worker thread has ended: the `Connection` that `aiosqlite.connect` returns holds it
-    as `_thread`, joined off the event loop (for example
-    `await asyncio.to_thread(connection._thread.join, 5)`). `__aexit__` closes the connection and
+    raises any exception, `BaseException` included (an `asyncio.CancelledError` too), `__aenter__`
+    first closes the connection (`await connection.close()`, which returns at once when the open
+    itself failed), then re-raises that exception only after that connection's `aiosqlite` worker
+    thread has ended: the `Connection` that `aiosqlite.connect` returns holds it as `_thread`,
+    joined off the event loop (for example `await asyncio.to_thread(connection._thread.join, 5)`). `__aexit__` closes the connection and
     clears it on every exit path, so `.db` raises once the `async with` block has exited.
 *   **`TaskStore.db`** is a property that returns the open connection, and raises
     `RuntimeError("TaskStore is not open; use 'async with'")` when the store is not open. `@produces: SD-01/TaskStore.db`
@@ -385,6 +385,9 @@ Each item is a REQUIRED test, stated by the property it asserts. "In the fixed z
     thread but the main thread is alive. With nothing patched, `asyncio.run` of
     `async with TaskStore(<tmp_path>/bad.db)`, where `bad.db` holds exactly `not a database\n`,
     raises `sqlite3.DatabaseError`, and when it has raised, no thread but the main thread is alive.
+    With the worker patched as in the first clause, `asyncio.run` of a coroutine that starts a task
+    running `async with TaskStore(<tmp_path>/x.db)`, cancels it after `0.05` s and awaits it raises
+    `asyncio.CancelledError`, and when it has raised, no thread but the main thread is alive.
 
 **Command line (`tests/test_cli.py`)**, each through `main([...])` on a `tmp_path` database
 unless it says otherwise:

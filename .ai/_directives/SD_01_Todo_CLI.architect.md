@@ -425,3 +425,29 @@ first commit. A new build, `todo-56-10`, is planned from this amendment and is s
 *   A hand edit of `todo-56-9`: it cannot take the pin, and a new plan carries all three without one.
 *   The pre-review's O-1, a guard that the join runs off the loop: no outcome outside the process
     changes. The build review reads the handler.
+
+## 2026-12-16 — Amendment after the todo-56-10 pre-review
+
+The plan review of `todo-56-10` (`AR_MODE1_PREREVIEW_todo-56-10.md`) found one LOW, and the
+Operator had it amended before the build. `pyproject.toml` does not change, so the plan takes it by
+a `plan:` hand edit, with no new build.
+
+### Behaviour decision
+
+*   **The failure handler catches `BaseException` (§4.3, #16; SD01-27).** §4.3 said "fails" and
+    named no class. A handler on `Exception` passed both clauses of #16 and every gate step. When
+    the open is cancelled, the handler is skipped: by Ctrl-C while `todo` waits on a locked
+    database, or by a task being cancelled. No close and no join run, the worker outlives the loop,
+    and the "Event loop is closed" traceback comes back on that path. §4.3 now says any exception,
+    `BaseException` included. #16's third clause slows the worker as in its first, and cancels a
+    task opening a store after `0.05` s. Prototyped on scratch copies of todo-56-8, 5 runs each:
+    the `except Exception` form fails it, as do the join-without-close and no-close forms. The fix
+    and the promoted code pass it.
+
+### Declined
+
+*   The pre-review's O-2, a join on the init path that no outcome needs: §4.3 keeps one rule for
+    all three failures, which is the simplest one to state and to test.
+*   O-3, M2's fixture line that names only `Etc/GMT-2`: #22 fails visibly if a coder applies it
+    there, so the narrowing cannot pass silently.
+*   O-1 and O-4 (the blocking join, the queue wrapper): the build review reads them.
