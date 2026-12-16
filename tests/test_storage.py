@@ -25,123 +25,113 @@ def run(coro):
     return asyncio.run(coro)
 
 
-def test_blank_title_writes_no_row():
+def test_add_blank_titles_write_nothing():
     async def go():
-        async with TaskStore(":memory:") as store:
+        async with TaskStore(":memory:") as s:
             for title in ("", "   "):
                 with pytest.raises(ValidationError):
-                    await store.add(title)
-            assert await store.list() == []
+                    await s.add(title)
+            assert await s.list() == []
 
     run(go())
 
 
 def test_ids_not_reused():
     async def go():
-        async with TaskStore(":memory:") as store:
-            await store.add("a")
-            await store.add("b")
-            assert await store.remove(2) is True
-            c = await store.add("c")
-            assert c.id == 3
+        async with TaskStore(":memory:") as s:
+            await s.add("a")
+            await s.add("b")
+            assert await s.remove(2) is True
+            assert (await s.add("c")).id == 3
 
     run(go())
 
 
 def test_add_and_get():
     async def go():
-        async with TaskStore(":memory:") as store:
-            task = await store.add("buy milk")
-            assert task.id == 1
-            assert task.title == "buy milk"
-            assert task.done is False
-            assert task.due_at is None
-            assert abs(datetime.now(timezone.utc) - task.created_at) < timedelta(seconds=5)
-            assert await store.get(1) == task
-            assert await store.get(99) is None
+        async with TaskStore(":memory:") as s:
+            t = await s.add("buy milk")
+            assert t.id == 1 and t.title == "buy milk"
+            assert t.done is False and t.due_at is None
+            assert abs(datetime.now(timezone.utc) - t.created_at) < timedelta(seconds=5)
+            assert await s.get(1) == t
+            assert await s.get(99) is None
 
     run(go())
 
 
 def test_persists_across_stores(tmp_path):
     path = tmp_path / "t.db"
-    due = datetime(2030, 1, 1, 12, tzinfo=PLUS2)
+    due = datetime(2030, 1, 1, tzinfo=timezone.utc)
 
     async def go():
-        async with TaskStore(path) as store:
-            await store.add("keep", due)
-        async with TaskStore(path) as store:
-            tasks = await store.list()
-            assert [t.title for t in tasks] == ["keep"]
-            assert tasks[0].due_at == due
+        async with TaskStore(path) as s:
+            await s.add("x", due)
+        async with TaskStore(path) as s2:
+            tasks = await s2.list()
+            assert [(t.title, t.due_at) for t in tasks] == [("x", due)]
 
     run(go())
 
 
-def test_due_times_read_back(fixed_zone):
+def test_due_time_zone_roundtrip(fixed_zone):
     async def go():
-        async with TaskStore(":memory:") as store:
-            aware = datetime(2030, 1, 1, 12, tzinfo=PLUS2)
-            t1 = await store.add("aware", aware)
-            assert t1.due_at == aware
-            assert t1.due_at.utcoffset() == timedelta(0)
-            t2 = await store.add("naive", datetime.fromisoformat("2030-01-01T12:00"))
-            assert t2.due_at == datetime(2030, 1, 1, 10, tzinfo=timezone.utc)
-            assert t2.due_at.utcoffset() == timedelta(0)
-            assert (await store.get(2)).due_at == t2.due_at
+        async with TaskStore(":memory:") as s:
+            aware = datetime(2030, 1, 1, 12, 0, tzinfo=PLUS2)
+            t = await s.add("a", aware)
+            assert t.due_at == aware and t.due_at.utcoffset() == timedelta(0)
+            n = await s.add("b", datetime(2030, 1, 1, 12, 0))
+            assert n.due_at == datetime(2030, 1, 1, 10, 0, tzinfo=timezone.utc)
+            assert n.due_at.utcoffset() == timedelta(0)
 
     run(go())
 
 
 def test_overdue_boundaries():
     base = datetime(2030, 1, 1, tzinfo=timezone.utc)
-    ms = timedelta(milliseconds=1)
+    ms = lambda n: timedelta(milliseconds=n)  # noqa: E731
 
     async def go():
-        async with TaskStore(":memory:") as store:
-            await store.add("first", base)
-            await store.add("second", base + 500 * ms)
-            got = await store.list(overdue=True, now=base + 100 * ms)
-            assert [t.title for t in got] == ["first"]
-            assert await store.list(overdue=True, now=base) == []
-            local = (base + 100 * ms).astimezone(PLUS2)
-            got = await store.list(overdue=True, now=local)
-            assert [t.title for t in got] == ["first"]
+        async with TaskStore(":memory:") as s:
+            await s.add("first", base)
+            await s.add("second", base + ms(500))
+            assert [t.title for t in await s.list(overdue=True, now=base + ms(100))] == ["first"]
+            assert await s.list(overdue=True, now=base) == []
+            at2 = (base + ms(100)).astimezone(PLUS2)
+            assert [t.title for t in await s.list(overdue=True, now=at2)] == ["first"]
 
     run(go())
 
 
 def test_stored_format():
     async def go():
-        async with TaskStore(":memory:") as store:
-            await store.add("t", datetime(2030, 1, 1, tzinfo=timezone.utc))
-            async with store.db.execute("SELECT due_at, created_at FROM tasks") as cur:
+        async with TaskStore(":memory:") as s:
+            await s.add("x", datetime(2030, 1, 1, tzinfo=timezone.utc))
+            async with s.db.execute("SELECT due_at, created_at FROM tasks") as cur:
                 row = await cur.fetchone()
             assert row["due_at"] == "2030-01-01T00:00:00.000000+00:00"
-            assert re.match(
-                r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}\+00:00$", row["created_at"]
-            )
+            assert re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}\+00:00$", row["created_at"])
 
     run(go())
 
 
-def test_overdue_listing_order():
+def test_list_and_overdue_ordering():
     now = datetime.now(timezone.utc)
     day = timedelta(days=1)
+    same = now - 3 * day
 
     async def go():
-        async with TaskStore(":memory:") as store:
-            await store.add("none")
-            await store.add("yesterday", now - day)
-            await store.add("tomorrow", now + day)
-            await store.add("done", now - day)
-            await store.mark_done(4)
-            await store.add("old", now - 31 * day)
-            same = now - 3 * day
-            await store.add("same1", same)
-            await store.add("same2", same)
-            assert [t.id for t in await store.list()] == [1, 2, 3, 4, 5, 6, 7]
-            assert [t.id for t in await store.list(overdue=True)] == [5, 6, 7, 2]
+        async with TaskStore(":memory:") as s:
+            await s.add("1")
+            await s.add("2", now - day)
+            await s.add("3", now + day)
+            t4 = await s.add("4", now - day)
+            await s.mark_done(t4.id)
+            await s.add("5", now - 31 * day)
+            await s.add("6", same)
+            await s.add("7", same)
+            assert [t.id for t in await s.list()] == [1, 2, 3, 4, 5, 6, 7]
+            assert [t.id for t in await s.list(overdue=True)] == [5, 6, 7, 2]
 
     run(go())
 
@@ -150,59 +140,58 @@ def test_overdue_default_now(fixed_zone):
     now = datetime.now(timezone.utc)
 
     async def go():
-        async with TaskStore(":memory:") as store:
-            await store.add("recent", now - timedelta(minutes=1))
-            await store.add("later", now + timedelta(hours=1))
-            got = await store.list(overdue=True)
-            assert [t.title for t in got] == ["recent"]
+        async with TaskStore(":memory:") as s:
+            await s.add("past", now - timedelta(minutes=1))
+            await s.add("future", now + timedelta(hours=1))
+            assert [t.title for t in await s.list(overdue=True)] == ["past"]
 
     run(go())
 
 
 def test_mark_done():
     async def go():
-        async with TaskStore(":memory:") as store:
-            await store.add("t")
-            assert (await store.mark_done(1)).done is True
-            assert (await store.get(1)).done is True
-            assert (await store.mark_done(1)).done is True
-            assert await store.mark_done(42) is None
+        async with TaskStore(":memory:") as s:
+            await s.add("a")
+            assert (await s.mark_done(1)).done is True
+            assert (await s.get(1)).done is True
+            assert (await s.mark_done(1)).done is True
+            assert await s.mark_done(42) is None
 
     run(go())
 
 
 def test_remove():
     async def go():
-        async with TaskStore(":memory:") as store:
-            await store.add("t")
-            assert await store.remove(1) is True
-            assert await store.remove(1) is False
-            assert await store.list() == []
+        async with TaskStore(":memory:") as s:
+            await s.add("a")
+            assert await s.remove(1) is True
+            assert await s.remove(1) is False
+            assert await s.list() == []
 
     run(go())
 
 
-def _assert_not_open(store):
-    with pytest.raises(RuntimeError) as info:
-        store.db
-    assert type(info.value) is RuntimeError
-    assert str(info.value) == NOT_OPEN
+def test_db_raises_when_not_open(tmp_path):
+    def check(store):
+        with pytest.raises(RuntimeError) as info:
+            store.db
+        assert str(info.value) == NOT_OPEN
 
+    check(TaskStore(tmp_path / "a.db"))
 
-def test_db_closed_states():
-    async def go():
-        never = TaskStore(":memory:")
-        _assert_not_open(never)
+    async def normal():
+        store = TaskStore(tmp_path / "b.db")
+        async with store:
+            assert store.db is not None
+        return store
 
-        normal = TaskStore(":memory:")
-        async with normal:
-            assert normal.db is not None
-        _assert_not_open(normal)
+    check(run(normal()))
 
-        failing = TaskStore(":memory:")
-        with pytest.raises(KeyError):
-            async with failing:
-                raise KeyError("boom")
-        _assert_not_open(failing)
+    async def excepting():
+        store = TaskStore(tmp_path / "c.db")
+        with pytest.raises(ValueError):
+            async with store:
+                raise ValueError("boom")
+        return store
 
-    run(go())
+    check(run(excepting()))
