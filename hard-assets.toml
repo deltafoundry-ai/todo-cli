@@ -49,11 +49,11 @@ reason = "The directives, released as they stood when the released build was pla
 # --- Repository-owned, never published ---
 
 [[rule]]
-paths = ["CLAUDE.md", "hard-assets.toml", "blueprints/**", "scaffold/**", ".ai/reports/**"]
+paths = ["CLAUDE.md", "hard-assets.toml", "blueprints/**", "scaffold/**", ".ai/reports/**", ".delta/**"]
 promote = "carry"
 source = "parent"
 publish = false
-reason = "The project's own working files: instructions, personas, the build template, this manifest and the architect's and reviewer's reports."
+reason = "The project's own working files: instructions, personas, the build template, this manifest, the architect's and reviewer's reports, and the console's untracked session file (.delta/session.json)."
 
 # --- Present only in a build; never carried back ---
 
