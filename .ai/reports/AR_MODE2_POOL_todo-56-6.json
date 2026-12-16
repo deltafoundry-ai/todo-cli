@@ -1,0 +1,2199 @@
+{
+ "build": "todo-56-6",
+ "directive": "SD_01_Todo_CLI",
+ "reviewed": "2026-12-16",
+ "working_directory": "build root (data/todo-56-6), in place; original bytes restored and sha-checked after each mutant; PYTHONDONTWRITEBYTECODE=1 and a fresh PYTHONPYCACHEPREFIX per mutant",
+ "host_zone": "CST -0600 (TZ unset); P1-18 and P1-19 ran with TZ=UTC",
+ "python": "3.15.2 (build .venv); pydantic 2.14.4, aiosqlite 0.22.1, pytest 9.2.0, SQLite 3.54.1",
+ "suites": {
+  "build": [
+   "tests/test_models.py",
+   "tests/test_storage.py",
+   "tests/test_cli.py"
+  ],
+  "oracle": [
+   "ptests_parent/test_models.py",
+   "ptests_parent/test_storage.py",
+   "ptests_parent/test_cli.py"
+  ],
+  "oracle_source": "todo-cli tests/ at v0.1.0 (todo-56-5, promotion df3afa9), 34 functions, 40 cases",
+  "command": "pytest -x -q -rfE -p no:cacheprovider <files>, serially: build suite, then the oracle suite on part-3 mutants and build survivors; the gate script on build survivors",
+  "baseline": "build 53 passed; oracle 40 passed on the build; no deselection needed"
+ },
+ "part3": {
+  "pool_a": "todo-56-5 test names the build does not define: 19 entries",
+  "seed": 56006,
+  "drawn": [
+   "ptests_parent/test_models.py::test_fields_normalised_to_utc",
+   "ptests_parent/test_storage.py::test_overdue_millisecond_precision",
+   "ptests_parent/test_cli.py::test_format_tasks_widths_and_empty",
+   "ptests_parent/test_cli.py::test_status_and_overdue_filter",
+   "ptests_parent/test_cli.py::test_unexpected_error_propagates",
+   "ptests_parent/test_cli.py::test_due_error_exits_2",
+   "ptests_parent/test_cli.py::test_no_command_exits_2",
+   "ptests_parent/test_cli.py::test_table_example_utc",
+   "ptests_parent/test_cli.py::test_due_accepted",
+   "ptests_parent/test_cli.py::test_help_texts"
+  ],
+  "widening": "full, triggered by P3a-08 (differential; its property, list order through main, has a reader: gate step 3 and the README walkthrough). Projected cost under 1 min, so the whole pool: 9 entries, 3 new mutants, 6 covered. No further survivor.",
+  "not_sampled": [],
+  "pool_b": "todo-56-5 next_review_pool_b, 10 entries, all mutated (P3b-01 to P3b-10) and judged by this review's oracle"
+ },
+ "next_review_pool_b": [
+  "ptests_parent/test_models.py::test_fields_normalised_to_utc",
+  "ptests_parent/test_storage.py::test_overdue_millisecond_precision",
+  "ptests_parent/test_cli.py::test_format_tasks_widths_and_empty",
+  "ptests_parent/test_cli.py::test_status_and_overdue_filter",
+  "ptests_parent/test_cli.py::test_due_error_exits_2",
+  "ptests_parent/test_cli.py::test_table_example_utc",
+  "ptests_parent/test_cli.py::test_due_accepted",
+  "ptests_parent/test_cli.py::test_help_texts",
+  "ptests_oracle/test_storage.py::test_empty_title_rejected",
+  "ptests_oracle/test_cli.py::test_add_list_done_rm",
+  "ptests_oracle/test_storage.py::test_persists_across_connections",
+  "ptests_oracle/test_storage.py::test_list_overdue",
+  "ptests_oracle/test_storage.py::test_task_is_overdue",
+  "ptests_oracle/test_cli.py::test_command_required",
+  "ptests_oracle/test_cli.py::test_due_accepts_offset_and_z",
+  "ptests_oracle/test_cli.py::test_module_entry_point",
+  "ptests_oracle/test_cli.py::test_unusable_db_path",
+  "ptests_oracle/test_storage.py::test_due_roundtrip_with_offset_and_naive (via P1-12)",
+  "ptests_parent/test_cli.py::test_single_writer_style_cli_uses_run_result",
+  "ptests_parent/test_models.py::test_is_overdue",
+  "ptests_parent/test_storage.py::test_ids_never_reused"
+ ],
+ "entries": [
+  {
+   "id": "P1-01",
+   "part": 1,
+   "prop": "A1 range check (#32)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    if args.command in (\"done\", \"rm\") and not _SQLITE_MIN <= args.id <= _SQLITE_MAX:\n        raise CliError(f\"no task with id {args.id}\")\n",
+     "new": ""
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_id_out_of_range[argv0]",
+    "timeout_only": false,
+    "summary": "1 failed, 43 passed in 0.60s",
+    "seconds": 1.07
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-02",
+   "part": 1,
+   "prop": "A1 lower bound (#32 new case; SD01-17)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "not _SQLITE_MIN <= args.id <= _SQLITE_MAX",
+     "new": "args.id > _SQLITE_MAX"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_id_out_of_range[argv2]",
+    "timeout_only": false,
+    "summary": "1 failed, 45 passed in 0.58s",
+    "seconds": 1.01
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-03",
+   "part": 1,
+   "prop": "A2 refusal (#33)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    try:\n        ensure_utc(value)\n    except (ValueError, OverflowError):\n        raise argparse.ArgumentTypeError(f\"due time out of range: {text!r}\") from None\n",
+     "new": ""
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_due_out_of_range[0001-01-01T00:30]",
+    "timeout_only": false,
+    "summary": "1 failed, 48 passed in 0.57s",
+    "seconds": 1.0
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-04",
+   "part": 1,
+   "prop": "A2 OverflowError arm (#33 new case; SD01-16)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    except (ValueError, OverflowError):\n",
+     "new": "    except ValueError:\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_due_out_of_range[9999-12-31T23:30:00-01:00]",
+    "timeout_only": false,
+    "summary": "1 failed, 49 passed in 0.59s",
+    "seconds": 1.02
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-05",
+   "part": 1,
+   "prop": "A2 ValueError arm (#33)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    except (ValueError, OverflowError):\n",
+     "new": "    except OverflowError:\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_due_out_of_range[0001-01-01T00:30]",
+    "timeout_only": false,
+    "summary": "1 failed, 48 passed in 0.57s",
+    "seconds": 1.0
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-06",
+   "part": 1,
+   "prop": "A3 flush=True (#34)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "print(output, flush=True)",
+     "new": "print(output)"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_closed_stdout_pipe",
+    "timeout_only": false,
+    "summary": "1 failed, 51 passed in 0.92s",
+    "seconds": 1.34
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-07",
+   "part": 1,
+   "prop": "A3 os.dup2 (#34)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())\n",
+     "new": ""
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_closed_stdout_pipe",
+    "timeout_only": false,
+    "summary": "1 failed, 51 passed in 0.91s",
+    "seconds": 1.34
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-08",
+   "part": 1,
+   "prop": "A3 return 1 on BrokenPipeError (#34)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "sys.stdout.fileno())\n        return 1\n",
+     "new": "sys.stdout.fileno())\n        return 0\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_closed_stdout_pipe",
+    "timeout_only": false,
+    "summary": "1 failed, 51 passed in 0.91s",
+    "seconds": 1.34
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-09",
+   "part": 1,
+   "prop": "A3 print outside the database try (#34)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        output = asyncio.run(run(args))\n",
+     "new": "        print(asyncio.run(run(args)))\n"
+    },
+    {
+     "old": "    try:\n        print(output, flush=True)\n    except BrokenPipeError:\n        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())\n        return 1\n    return 0\n",
+     "new": "    return 0\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_closed_stdout_pipe",
+    "timeout_only": false,
+    "summary": "1 failed, 51 passed in 0.95s",
+    "seconds": 1.38
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-10",
+   "part": 1,
+   "prop": "A5 version kept (gate step 8; SD01-19)",
+   "pool": null,
+   "file": "pyproject.toml",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "version = \"0.1.1\"",
+     "new": "version = \"0.1.0\""
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "53 passed in 0.90s",
+    "seconds": 1.33
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "40 passed in 0.55s",
+    "seconds": 0.98
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 8 | `pyproject.toml` equals its copy in the build's first commit | first commit `b52b34b`; differs (git show exit 0) | FAIL |"
+    ],
+    "seconds": 6.35
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-11",
+   "part": 1,
+   "prop": "#17 whole --due message (AR2-1)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "            f\"invalid ISO-8601 datetime: {text!r} \"\n            \"(example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)\"\n",
+     "new": "            f\"invalid ISO-8601 datetime: {text!r}\"\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_invalid_due_text",
+    "timeout_only": false,
+    "summary": "1 failed, 21 passed in 0.20s",
+    "seconds": 0.64
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-12",
+   "part": 1,
+   "prop": "#20 !r (AR2-1)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "cannot use database {args.db!r}: {exc}",
+     "new": "cannot use database {args.db}: {exc}"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_unusable_database",
+    "timeout_only": false,
+    "summary": "1 failed, 26 passed in 0.21s",
+    "seconds": 0.65
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-13",
+   "part": 1,
+   "prop": "#20 ': ' separator (AR2-1)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "cannot use database {args.db!r}: {exc}",
+     "new": "cannot use database {args.db!r} {exc}"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_unusable_database",
+    "timeout_only": false,
+    "summary": "1 failed, 26 passed in 0.21s",
+    "seconds": 0.65
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-14",
+   "part": 1,
+   "prop": "#31 prog=todo (AR2-2)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "argparse.ArgumentParser(prog=\"todo\", description=",
+     "new": "argparse.ArgumentParser(description="
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_help_output",
+    "timeout_only": false,
+    "summary": "1 failed, 42 passed in 0.59s",
+    "seconds": 1.03
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-15",
+   "part": 1,
+   "prop": "#31 metavar PATH (AR2-2)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        metavar=\"PATH\",\n",
+     "new": ""
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_help_output",
+    "timeout_only": false,
+    "summary": "1 failed, 42 passed in 0.60s",
+    "seconds": 1.03
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-16",
+   "part": 1,
+   "prop": "#31 metavar DATETIME (AR2-2)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        metavar=\"DATETIME\",\n",
+     "new": ""
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_help_output",
+    "timeout_only": false,
+    "summary": "1 failed, 42 passed in 0.62s",
+    "seconds": 1.06
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-17",
+   "part": 1,
+   "prop": "#27 metavar COMMAND (AR2-2)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "required=True, metavar=\"COMMAND\")",
+     "new": "required=True)"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_missing_command",
+    "timeout_only": false,
+    "summary": "1 failed, 35 passed in 0.23s",
+    "seconds": 0.67
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-18",
+   "part": 1,
+   "prop": "#2 default now of is_overdue, run under TZ=UTC (AR2-3)",
+   "pool": null,
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": {
+    "TZ": "UTC"
+   },
+   "covered": null,
+   "edits": [
+    {
+     "old": "            now = datetime.now(timezone.utc)\n",
+     "new": "            now = datetime.now(timezone.utc).replace(tzinfo=None)\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_models.py::test_is_overdue_without_now",
+    "timeout_only": false,
+    "summary": "1 failed, 1 passed in 0.17s",
+    "seconds": 0.61
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-19",
+   "part": 1,
+   "prop": "#13 default now of list(overdue), run under TZ=UTC (AR2-3)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": {
+    "TZ": "UTC"
+   },
+   "covered": null,
+   "edits": [
+    {
+     "old": "            if now is None:\n                now = datetime.now(timezone.utc)\n",
+     "new": "            if now is None:\n                now = datetime.now().replace(tzinfo=timezone.utc)\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_overdue_default_now",
+    "timeout_only": false,
+    "summary": "1 failed, 17 passed in 0.21s",
+    "seconds": 0.64
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-20",
+   "part": 1,
+   "prop": "#10 strict < in SQL (AR2-7)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "\"AND due_at < ? ORDER BY",
+     "new": "\"AND due_at <= ? ORDER BY"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_overdue_boundaries",
+    "timeout_only": false,
+    "summary": "1 failed, 14 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-21",
+   "part": 1,
+   "prop": "strict < in is_overdue (AR2-7; no REQUIRED case)",
+   "pool": null,
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "return self.due_at < ensure_utc(now)",
+     "new": "return self.due_at <= ensure_utc(now)"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_models.py::test_is_overdue_explicit_now_is_strict",
+    "timeout_only": false,
+    "summary": "1 failed, 2 passed in 0.18s",
+    "seconds": 0.62
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-22",
+   "part": 1,
+   "prop": "#10 now converted to UTC before the SQL text (AR2-7)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "params: tuple[Any, ...] = (_format_dt(now),)",
+     "new": "params: tuple[Any, ...] = (now.strftime(_DT_FORMAT),)"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_overdue_boundaries",
+    "timeout_only": false,
+    "summary": "1 failed, 14 passed in 0.19s",
+    "seconds": 0.63
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-23",
+   "part": 1,
+   "prop": "#12 overdue tie order by id",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "\"AND due_at < ? ORDER BY due_at ASC, id ASC\"",
+     "new": "\"AND due_at < ? ORDER BY due_at ASC\""
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "53 passed in 0.93s",
+    "seconds": 1.36
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "40 passed in 0.56s",
+    "seconds": 0.99
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": [],
+    "seconds": 6.39
+   },
+   "differential": false,
+   "note": "Equivalent on SQLite 3.54.1: a rowid-order scan with a stable temp-B-tree sort; 5000-row tie probe gave the same order."
+  },
+  {
+   "id": "P1-24",
+   "part": 1,
+   "prop": "gate step 8: __init__.py exact (SD01-18)",
+   "pool": null,
+   "file": "src/todo/__init__.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "__version__ = version(\"todo\")\n",
+     "new": "__version__ = version( \"todo\")\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "53 passed in 0.93s",
+    "seconds": 1.39
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "40 passed in 0.56s",
+    "seconds": 0.99
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 8 | `src/todo/__init__.py` equals §4.1's block | differs: '\"\"\"A small command-line to-do list backed by SQLite.\"\"\"\\n\\nfrom importlib.metadata import version\\n\\n__version__ = version( \"todo\")\\n' | FAIL |"
+    ],
+    "seconds": 6.38
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-25",
+   "part": 1,
+   "prop": "gate step 8: pyproject.toml exact (addopts)",
+   "pool": null,
+   "file": "pyproject.toml",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "addopts = \"--timeout=20\"\n",
+     "new": ""
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "53 passed in 0.92s",
+    "seconds": 1.36
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "40 passed in 0.56s",
+    "seconds": 1.0
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 8 | `pyproject.toml` equals its copy in the build's first commit | first commit `b52b34b`; differs (git show exit 0) | FAIL |"
+    ],
+    "seconds": 6.35
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-26",
+   "part": 1,
+   "prop": "gate step 7: no module beyond the five (§6)",
+   "pool": null,
+   "file": null,
+   "newfile": "src/todo/fmt.py",
+   "env": null,
+   "covered": null,
+   "edits": [],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_package_layout",
+    "timeout_only": false,
+    "summary": "1 failed, 52 passed in 0.93s",
+    "seconds": 1.37
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-27",
+   "part": 1,
+   "prop": "#30 nothing else around run: OSError arm (SD01-15)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    except sqlite3.Error as exc:\n",
+     "new": "    except (sqlite3.Error, OSError) as exc:\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_unexpected_exceptions_propagate[exc1]",
+    "timeout_only": false,
+    "summary": "1 failed, 39 passed in 0.60s",
+    "seconds": 1.04
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-28",
+   "part": 1,
+   "prop": "#30 nothing else around the print: OSError for BrokenPipeError (SD01-15)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    except BrokenPipeError:\n",
+     "new": "    except OSError:\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_output_oserror_propagates",
+    "timeout_only": false,
+    "summary": "1 failed, 41 passed in 0.58s",
+    "seconds": 1.01
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-29",
+   "part": 1,
+   "prop": "#30 BrokenPipeError caught around run (SD01-15)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    except sqlite3.Error as exc:\n",
+     "new": "    except (sqlite3.Error, BrokenPipeError) as exc:\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_unexpected_exceptions_propagate[exc2]",
+    "timeout_only": false,
+    "summary": "1 failed, 40 passed in 0.58s",
+    "seconds": 1.01
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P2-01",
+   "part": 2,
+   "prop": "sanity: main catches Exception (#30)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        return 1\n    try:\n        print(output",
+     "new": "        return 1\n    except Exception as exc:\n        print(f\"todo: error: {exc}\", file=sys.stderr)\n        return 1\n    try:\n        print(output"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_unexpected_exceptions_propagate[exc0]",
+    "timeout_only": false,
+    "summary": "1 failed, 38 passed in 0.57s",
+    "seconds": 1.0
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P2-02",
+   "part": 2,
+   "prop": "sanity: main catches SystemExit (#17, #27)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    args = parse_arguments(argv)\n    try:\n",
+     "new": "    try:\n        args = parse_arguments(argv)\n    except SystemExit:\n        return 1\n    try:\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_invalid_due_text",
+    "timeout_only": false,
+    "summary": "1 failed, 21 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P2-03",
+   "part": 2,
+   "prop": "DUE shown in local time (#23; SD01-20 zone premise)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "task.due_at.astimezone().strftime",
+     "new": "task.due_at.strftime"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_due_shown_in_local_time",
+    "timeout_only": false,
+    "summary": "1 failed, 29 passed in 0.21s",
+    "seconds": 0.65
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P2-04",
+   "part": 2,
+   "prop": "#22 premise: task 1 is not overdue (SD01-20)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        elif task.is_overdue():\n",
+     "new": "        elif task.due_at is not None:\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_example_table_utc",
+    "timeout_only": false,
+    "summary": "1 failed, 28 passed in 0.21s",
+    "seconds": 0.65
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P2-05",
+   "part": 2,
+   "prop": "SHARED anchor SD-01/storage.datetime_text (#11)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "return ensure_utc(value).strftime(_DT_FORMAT)",
+     "new": "return ensure_utc(value).isoformat()"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_stored_format",
+    "timeout_only": false,
+    "summary": "1 failed, 15 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P2-06",
+   "part": 2,
+   "prop": "silence: A1 guard before the store opens (build-only test)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    if args.command in (\"done\", \"rm\") and not _SQLITE_MIN <= args.id <= _SQLITE_MAX:\n        raise CliError(f\"no task with id {args.id}\")\n",
+     "new": ""
+    },
+    {
+     "old": "    async with TaskStore(args.db) as store:\n",
+     "new": "    async with TaskStore(args.db) as store:\n        if args.command in (\"done\", \"rm\") and not _SQLITE_MIN <= args.id <= _SQLITE_MAX:\n            raise CliError(f\"no task with id {args.id}\")\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_id_guard_skips_store",
+    "timeout_only": false,
+    "summary": "1 failed, 47 passed in 0.60s",
+    "seconds": 1.03
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P2-07",
+   "part": 2,
+   "prop": "iso_datetime returns fromisoformat(text) (§4.4 states it; M2 line 19 softened it)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        raise argparse.ArgumentTypeError(f\"due time out of range: {text!r}\") from None\n    return value\n",
+     "new": "        raise argparse.ArgumentTypeError(f\"due time out of range: {text!r}\") from None\n    return ensure_utc(value)\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "53 passed in 0.92s",
+    "seconds": 1.36
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "40 passed in 0.57s",
+    "seconds": 1.0
+   },
+   "gate_script": {
+    "exit": 0,
+    "fail_rows": [],
+    "seconds": 6.4
+   },
+   "differential": false,
+   "note": "No production reader: argparse is the only caller, and Task's validator normalises the value either way."
+  },
+  {
+   "id": "P3a-01",
+   "part": "3a",
+   "prop": "both datetime fields normalised to UTC",
+   "pool": "ptests_parent/test_models.py::test_fields_normalised_to_utc",
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    @field_validator(\"created_at\", \"due_at\")\n",
+     "new": "    @field_validator(\"created_at\")\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_models.py::test_datetimes_normalized_to_utc",
+    "timeout_only": false,
+    "summary": "1 failed, 8 passed in 0.18s",
+    "seconds": 0.61
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_models.py::test_fields_normalised_to_utc",
+    "timeout_only": false,
+    "summary": "1 failed, 7 passed in 0.18s",
+    "seconds": 0.61
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-02",
+   "part": "3a",
+   "prop": "a stored datetime keeps its fraction",
+   "pool": "ptests_parent/test_storage.py::test_overdue_millisecond_precision",
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "return ensure_utc(value).strftime(_DT_FORMAT)",
+     "new": "return ensure_utc(value).replace(microsecond=0).strftime(_DT_FORMAT)"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_overdue_boundaries",
+    "timeout_only": false,
+    "summary": "1 failed, 14 passed in 0.20s",
+    "seconds": 0.64
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_storage.py::test_overdue_millisecond_precision",
+    "timeout_only": false,
+    "summary": "1 failed, 13 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-03",
+   "part": "3a",
+   "prop": "no tasks renders exactly 'No tasks.'",
+   "pool": "ptests_parent/test_cli.py::test_format_tasks_widths_and_empty",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        return \"No tasks.\"\n",
+     "new": "        return \"No tasks\"\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_blank_title[]",
+    "timeout_only": false,
+    "summary": "1 failed, 24 passed in 0.21s",
+    "seconds": 0.64
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_blank_title[]",
+    "timeout_only": false,
+    "summary": "1 failed, 23 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-04",
+   "part": "3a",
+   "prop": "list --overdue filters",
+   "pool": "ptests_parent/test_cli.py::test_status_and_overdue_filter",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "format_tasks(await store.list(overdue=args.overdue))",
+     "new": "format_tasks(await store.list())"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_overdue_listing",
+    "timeout_only": false,
+    "summary": "1 failed, 30 passed in 0.22s",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_status_and_overdue_filter",
+    "timeout_only": false,
+    "summary": "1 failed, 29 passed in 0.22s",
+    "seconds": 0.65
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-05",
+   "part": "3a",
+   "prop": "an unexpected exception propagates",
+   "pool": "ptests_parent/test_cli.py::test_unexpected_error_propagates",
+   "file": null,
+   "newfile": null,
+   "env": null,
+   "covered": "P2-01",
+   "edits": [],
+   "verdict": "covered by P2-01"
+  },
+  {
+   "id": "P3a-06",
+   "part": "3a",
+   "prop": "an invalid --due is argparse's exit 2 with the ISO-8601 message",
+   "pool": "ptests_parent/test_cli.py::test_due_error_exits_2",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    except ValueError:\n        raise argparse.ArgumentTypeError(\n",
+     "new": "    except ValueError:\n        raise ValueError(\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_invalid_due_text",
+    "timeout_only": false,
+    "summary": "1 failed, 21 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_due_error_exits_2",
+    "timeout_only": false,
+    "summary": "1 failed, 20 passed in 0.19s",
+    "seconds": 0.63
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-07",
+   "part": "3a",
+   "prop": "a command is required",
+   "pool": "ptests_parent/test_cli.py::test_no_command_exits_2",
+   "file": null,
+   "newfile": null,
+   "env": null,
+   "covered": "P3b-06",
+   "edits": [],
+   "verdict": "covered by P3b-06"
+  },
+  {
+   "id": "P3a-08",
+   "part": "3a",
+   "prop": "list prints the store's tasks in id order through main",
+   "pool": "ptests_parent/test_cli.py::test_table_example_utc",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "format_tasks(await store.list(overdue=args.overdue))",
+     "new": "format_tasks(sorted(await store.list(overdue=args.overdue), key=lambda t: t.title))"
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "53 passed in 0.92s",
+    "seconds": 1.36
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_table_example_utc",
+    "timeout_only": false,
+    "summary": "1 failed, 27 passed in 0.21s",
+    "seconds": 0.65
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 3 | `todo list` (`TZ=UTC`) | exit 0; stdout 'ID  S  DUE               TITLE\\n 2     -                 Buy milk\\n 1     2030-01-31 17:00  Write report\\n' | FAIL |"
+    ],
+    "seconds": 6.44
+   },
+   "differential": true
+  },
+  {
+   "id": "P3a-09",
+   "part": "3a",
+   "prop": "--due accepts a date alone",
+   "pool": "ptests_parent/test_cli.py::test_due_accepted",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        value = datetime.fromisoformat(text)\n",
+     "new": "        if \"T\" not in text:\n            raise ValueError(text)\n        value = datetime.fromisoformat(text)\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_due_formats_accepted[2030-01-01]",
+    "timeout_only": false,
+    "summary": "1 failed, 34 passed in 0.24s",
+    "seconds": 0.68
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_due_accepted[2030-01-01]",
+    "timeout_only": false,
+    "summary": "1 failed, 33 passed in 0.24s",
+    "seconds": 0.68
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-10",
+   "part": "3a",
+   "prop": "subcommand help 'mark a task as done'",
+   "pool": "ptests_parent/test_cli.py::test_help_texts",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "help=\"mark a task as done\"",
+     "new": "help=\"mark a task done\""
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_help_output",
+    "timeout_only": false,
+    "summary": "1 failed, 42 passed in 0.58s",
+    "seconds": 1.02
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_help_texts",
+    "timeout_only": false,
+    "summary": "1 failed, 39 passed in 0.57s",
+    "seconds": 1.01
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-01",
+   "part": "3b",
+   "prop": "validate before any SQL",
+   "pool": "ptests_oracle/test_storage.py::test_empty_title_rejected",
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        candidate = Task(\n            id=0,\n            title=title,\n            done=False,\n            created_at=datetime.now(timezone.utc),\n            due_at=due_at,\n        )\n        cursor = await self.db.execute(\n            \"INSERT INTO tasks (title, done, created_at, due_at) VALUES (?, 0, ?, ?)\",\n            (\n                candidate.title,\n                _format_dt(candidate.created_at),\n                _format_dt(candidate.due_at) if candidate.due_at is not None else None,\n            ),\n        )\n",
+     "new": "        created_at = datetime.now(timezone.utc)\n        cursor = await self.db.execute(\n            \"INSERT INTO tasks (title, done, created_at, due_at) VALUES (?, 0, ?, ?)\",\n            (\n                title,\n                _format_dt(created_at),\n                _format_dt(due_at) if due_at is not None else None,\n            ),\n        )\n        candidate = Task(id=0, title=title, done=False, created_at=created_at, due_at=due_at)\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_blank_title_writes_no_row",
+    "timeout_only": false,
+    "summary": "1 failed, 9 passed in 0.19s",
+    "seconds": 0.63
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_storage.py::test_blank_titles_write_nothing",
+    "timeout_only": false,
+    "summary": "1 failed, 8 passed in 0.18s",
+    "seconds": 0.62
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-02",
+   "part": "3b",
+   "prop": "done marker x",
+   "pool": "ptests_oracle/test_cli.py::test_add_list_done_rm",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "status = \"x\"",
+     "new": "status = \"*\""
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_lifecycle",
+    "timeout_only": false,
+    "summary": "1 failed, 27 passed in 0.21s",
+    "seconds": 0.64
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_full_lifecycle",
+    "timeout_only": false,
+    "summary": "1 failed, 26 passed in 0.21s",
+    "seconds": 0.65
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-03",
+   "part": "3b",
+   "prop": "add commits",
+   "pool": "ptests_oracle/test_storage.py::test_persists_across_connections",
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        task_id = cursor.lastrowid\n        await self.db.commit()\n",
+     "new": "        task_id = cursor.lastrowid\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_persists_across_stores",
+    "timeout_only": false,
+    "summary": "1 failed, 12 passed in 0.20s",
+    "seconds": 0.64
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_storage.py::test_persists_across_stores",
+    "timeout_only": false,
+    "summary": "1 failed, 11 passed in 0.19s",
+    "seconds": 0.63
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-04",
+   "part": "3b",
+   "prop": "overdue ordered by due_at",
+   "pool": "ptests_oracle/test_storage.py::test_list_overdue",
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "\"AND due_at < ? ORDER BY due_at ASC, id ASC\"",
+     "new": "\"AND due_at < ? ORDER BY id ASC\""
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_overdue_listing_order",
+    "timeout_only": false,
+    "summary": "1 failed, 16 passed in 0.20s",
+    "seconds": 0.64
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_storage.py::test_list_and_overdue_ordering",
+    "timeout_only": false,
+    "summary": "1 failed, 15 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-05",
+   "part": "3b",
+   "prop": "a done task is never overdue",
+   "pool": "ptests_oracle/test_storage.py::test_task_is_overdue",
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "if self.done or self.due_at is None:",
+     "new": "if self.due_at is None:"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_models.py::test_is_overdue_without_now",
+    "timeout_only": false,
+    "summary": "1 failed, 1 passed in 0.17s",
+    "seconds": 0.61
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_models.py::test_is_overdue",
+    "timeout_only": false,
+    "summary": "1 failed, 1 passed in 0.17s",
+    "seconds": 0.61
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-06",
+   "part": "3b",
+   "prop": "a command is required",
+   "pool": "ptests_oracle/test_cli.py::test_command_required",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "dest=\"command\", required=True,",
+     "new": "dest=\"command\", required=False,"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_missing_command",
+    "timeout_only": false,
+    "summary": "1 failed, 35 passed in 0.27s",
+    "seconds": 0.79
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_no_command_exits_2",
+    "timeout_only": false,
+    "summary": "1 failed, 34 passed in 0.25s",
+    "seconds": 0.75
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "stray_todo_db": "created in the build root by this mutant's run; removed",
+   "note": "Rerun after the first run; in both, the oracle's test_no_command_exits_2 (main([]) with no chdir) wrote an empty todo.db in the build root under this mutant. Removed each time; it is not the build's."
+  },
+  {
+   "id": "P3b-07",
+   "part": "3b",
+   "prop": "--due accepts an offset, Z and a date",
+   "pool": "ptests_oracle/test_cli.py::test_due_accepts_offset_and_z",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        value = datetime.fromisoformat(text)\n",
+     "new": "        value = datetime.strptime(text, \"%Y-%m-%dT%H:%M:%S%z\")\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_due_formats_accepted[2030-01-01]",
+    "timeout_only": false,
+    "summary": "1 failed, 34 passed in 0.25s",
+    "seconds": 0.69
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_due_accepted[2030-01-01]",
+    "timeout_only": false,
+    "summary": "1 failed, 33 passed in 0.25s",
+    "seconds": 0.68
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-08",
+   "part": "3b",
+   "prop": "python -m todo runs main on argv",
+   "pool": "ptests_oracle/test_cli.py::test_module_entry_point",
+   "file": "src/todo/__main__.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "sys.exit(main())",
+     "new": "sys.exit(main([\"list\"]))"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_python_dash_m",
+    "timeout_only": false,
+    "summary": "1 failed, 37 passed in 0.57s",
+    "seconds": 1.01
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_python_dash_m",
+    "timeout_only": false,
+    "summary": "1 failed, 36 passed in 0.57s",
+    "seconds": 1.0
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-09",
+   "part": "3b",
+   "prop": "unusable database: exit 1, cannot use database",
+   "pool": "ptests_oracle/test_cli.py::test_unusable_db_path",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    except sqlite3.Error as exc:\n",
+     "new": "    except OSError as exc:\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_unusable_database",
+    "timeout_only": false,
+    "summary": "1 failed, 26 passed in 0.22s",
+    "seconds": 0.66
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_unusable_database",
+    "timeout_only": false,
+    "summary": "1 failed, 25 passed in 0.22s",
+    "seconds": 0.66
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-10",
+   "part": "3b",
+   "prop": "a naive due time is local; aware normalised to UTC",
+   "pool": "ptests_oracle/test_storage.py::test_due_roundtrip_with_offset_and_naive (via P1-12)",
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        value = value.astimezone()\n",
+     "new": "        value = value.replace(tzinfo=timezone.utc)\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_models.py::test_ensure_utc_aware_and_naive",
+    "timeout_only": false,
+    "summary": "1 failed in 0.18s",
+    "seconds": 0.61
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_models.py::test_ensure_utc_aware_and_naive",
+    "timeout_only": false,
+    "summary": "1 failed in 0.18s",
+    "seconds": 0.61
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "W-01",
+   "part": "3a-widened",
+   "prop": "main prints run's result and a newline",
+   "pool": "ptests_parent/test_cli.py::test_single_writer_style_cli_uses_run_result",
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "print(output, flush=True)",
+     "new": "print(output, end=\"\", flush=True)"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_blank_title[]",
+    "timeout_only": false,
+    "summary": "1 failed, 24 passed in 0.22s",
+    "seconds": 0.67
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_blank_title[]",
+    "timeout_only": false,
+    "summary": "1 failed, 23 passed in 0.20s",
+    "seconds": 0.64
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "W-02",
+   "part": "3a-widened",
+   "prop": "is_overdue honours an explicit now",
+   "pool": "ptests_parent/test_models.py::test_is_overdue",
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        if now is None:\n            now = datetime.now(timezone.utc)\n",
+     "new": "        now = datetime.now(timezone.utc)\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_models.py::test_is_overdue_explicit_now_is_strict",
+    "timeout_only": false,
+    "summary": "1 failed, 2 passed in 0.17s",
+    "seconds": 0.61
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_models.py::test_is_overdue",
+    "timeout_only": false,
+    "summary": "1 failed, 1 passed in 0.17s",
+    "seconds": 0.59
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "W-03",
+   "part": "3a-widened",
+   "prop": "ids come from AUTOINCREMENT",
+   "pool": "ptests_parent/test_storage.py::test_ids_never_reused",
+   "file": "src/todo/storage.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    id         INTEGER PRIMARY KEY AUTOINCREMENT,\n",
+     "new": "    id         INTEGER PRIMARY KEY,\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_ids_not_reused",
+    "timeout_only": false,
+    "summary": "1 failed, 10 passed in 0.19s",
+    "seconds": 0.62
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_storage.py::test_ids_never_reused",
+    "timeout_only": false,
+    "summary": "1 failed, 9 passed in 0.19s",
+    "seconds": 0.62
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "W-04",
+   "part": "3a-widened",
+   "prop": "DUE in local time",
+   "pool": "ptests_parent/test_cli.py::test_due_shown_in_local_zone",
+   "file": null,
+   "newfile": null,
+   "env": null,
+   "covered": "P2-03",
+   "edits": [],
+   "verdict": "covered by P2-03"
+  },
+  {
+   "id": "W-05",
+   "part": "3a-widened",
+   "prop": "lifecycle; done marker",
+   "pool": "ptests_parent/test_cli.py::test_full_lifecycle",
+   "file": null,
+   "newfile": null,
+   "env": null,
+   "covered": "P3b-02",
+   "edits": [],
+   "verdict": "covered by P3b-02"
+  },
+  {
+   "id": "W-06",
+   "part": "3a-widened",
+   "prop": "validate before SQL",
+   "pool": "ptests_parent/test_storage.py::test_blank_titles_write_nothing",
+   "file": null,
+   "newfile": null,
+   "env": null,
+   "covered": "P3b-01",
+   "edits": [],
+   "verdict": "covered by P3b-01"
+  },
+  {
+   "id": "W-07",
+   "part": "3a-widened",
+   "prop": "naive due is local",
+   "pool": "ptests_parent/test_storage.py::test_due_times_in_fixed_zone",
+   "file": null,
+   "newfile": null,
+   "env": null,
+   "covered": "P3b-10",
+   "edits": [],
+   "verdict": "covered by P3b-10"
+  },
+  {
+   "id": "W-08",
+   "part": "3a-widened",
+   "prop": "list and overdue order",
+   "pool": "ptests_parent/test_storage.py::test_list_and_overdue_ordering",
+   "file": null,
+   "newfile": null,
+   "env": null,
+   "covered": "P3b-04",
+   "edits": [],
+   "verdict": "covered by P3b-04"
+  },
+  {
+   "id": "W-09",
+   "part": "3a-widened",
+   "prop": "stored text form",
+   "pool": "ptests_parent/test_storage.py::test_stored_text_format",
+   "file": null,
+   "newfile": null,
+   "env": null,
+   "covered": "P2-05",
+   "edits": [],
+   "verdict": "covered by P2-05"
+  },
+  {
+   "id": "F-P1-21",
+   "part": "follow-up",
+   "prop": "strict < in is_overdue (AR2-7; no REQUIRED case)",
+   "pool": null,
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "return self.due_at < ensure_utc(now)",
+     "new": "return self.due_at <= ensure_utc(now)"
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "48 passed, 5 deselected in 0.95s",
+    "seconds": 1.4
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "40 passed in 0.58s",
+    "seconds": 1.03
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 1 | the suite passes | `.venv/bin/pytest -v`: exit 1; summary `1 failed, 52 passed in 0.97s` | FAIL |"
+    ],
+    "seconds": 6.61
+   },
+   "differential": false,
+   "followup_of": "P1-21",
+   "note": "The build's suite with its five tests that section 7.1 does not require deselected (test_is_overdue_explicit_now_is_strict, test_datetimes_normalized_to_utc, test_id_guard_skips_store, test_iso_datetime_returns_parsed, test_package_layout). Gate step 1 runs the whole suite, so its FAIL row is expected."
+  },
+  {
+   "id": "F-P1-26",
+   "part": "follow-up",
+   "prop": "gate step 7: no module beyond the five (§6)",
+   "pool": null,
+   "file": null,
+   "newfile": "src/todo/fmt.py",
+   "env": null,
+   "covered": null,
+   "edits": [],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "48 passed, 5 deselected in 0.96s",
+    "seconds": 1.41
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "40 passed in 0.60s",
+    "seconds": 1.07
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 1 | the suite passes | `.venv/bin/pytest -v`: exit 1; summary `1 failed, 52 passed in 0.97s` | FAIL |",
+     "| 7 | the package's modules | `*.py` files ['__init__.py', '__main__.py', 'cli.py', 'fmt.py', 'models.py', 'storage.py']; other subdirectories none | FAIL |"
+    ],
+    "seconds": 6.66
+   },
+   "differential": false,
+   "followup_of": "P1-26",
+   "note": "The build's suite with its five tests that section 7.1 does not require deselected (test_is_overdue_explicit_now_is_strict, test_datetimes_normalized_to_utc, test_id_guard_skips_store, test_iso_datetime_returns_parsed, test_package_layout). Gate step 1 runs the whole suite, so its FAIL row is expected."
+  },
+  {
+   "id": "F-P2-06",
+   "part": "follow-up",
+   "prop": "silence: A1 guard before the store opens (build-only test)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    if args.command in (\"done\", \"rm\") and not _SQLITE_MIN <= args.id <= _SQLITE_MAX:\n        raise CliError(f\"no task with id {args.id}\")\n",
+     "new": ""
+    },
+    {
+     "old": "    async with TaskStore(args.db) as store:\n",
+     "new": "    async with TaskStore(args.db) as store:\n        if args.command in (\"done\", \"rm\") and not _SQLITE_MIN <= args.id <= _SQLITE_MAX:\n            raise CliError(f\"no task with id {args.id}\")\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "48 passed, 5 deselected in 0.98s",
+    "seconds": 1.43
+   },
+   "oracle_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "40 passed in 0.58s",
+    "seconds": 1.03
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 1 | the suite passes | `.venv/bin/pytest -v`: exit 1; summary `1 failed, 52 passed in 0.98s` | FAIL |"
+    ],
+    "seconds": 6.66
+   },
+   "differential": false,
+   "followup_of": "P2-06",
+   "note": "The build's suite with its five tests that section 7.1 does not require deselected (test_is_overdue_explicit_now_is_strict, test_datetimes_normalized_to_utc, test_id_guard_skips_store, test_iso_datetime_returns_parsed, test_package_layout). Gate step 1 runs the whole suite, so its FAIL row is expected."
+  },
+  {
+   "id": "F-P3a-01",
+   "part": "follow-up",
+   "prop": "both datetime fields normalised to UTC",
+   "pool": "ptests_parent/test_models.py::test_fields_normalised_to_utc",
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "    @field_validator(\"created_at\", \"due_at\")\n",
+     "new": "    @field_validator(\"created_at\")\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "48 passed, 5 deselected in 0.96s",
+    "seconds": 1.4
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_models.py::test_fields_normalised_to_utc",
+    "timeout_only": false,
+    "summary": "1 failed, 7 passed in 0.19s",
+    "seconds": 0.65
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 1 | the suite passes | `.venv/bin/pytest -v`: exit 1; summary `1 failed, 52 passed in 0.97s` | FAIL |"
+    ],
+    "seconds": 6.63
+   },
+   "differential": true,
+   "followup_of": "P3a-01",
+   "note": "The build's suite with its five tests that section 7.1 does not require deselected (test_is_overdue_explicit_now_is_strict, test_datetimes_normalized_to_utc, test_id_guard_skips_store, test_iso_datetime_returns_parsed, test_package_layout). Gate step 1 runs the whole suite, so its FAIL row is expected."
+  },
+  {
+   "id": "F-W-02",
+   "part": "follow-up",
+   "prop": "is_overdue honours an explicit now",
+   "pool": "ptests_parent/test_models.py::test_is_overdue",
+   "file": "src/todo/models.py",
+   "newfile": null,
+   "env": null,
+   "covered": null,
+   "edits": [
+    {
+     "old": "        if now is None:\n            now = datetime.now(timezone.utc)\n",
+     "new": "        now = datetime.now(timezone.utc)\n"
+    }
+   ],
+   "build_suite": {
+    "verdict": "survived",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "summary": "48 passed, 5 deselected in 0.97s",
+    "seconds": 1.42
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_models.py::test_is_overdue",
+    "timeout_only": false,
+    "summary": "1 failed, 1 passed in 0.18s",
+    "seconds": 0.63
+   },
+   "gate_script": {
+    "exit": 1,
+    "fail_rows": [
+     "| 1 | the suite passes | `.venv/bin/pytest -v`: exit 1; summary `1 failed, 52 passed in 0.98s` | FAIL |"
+    ],
+    "seconds": 6.71
+   },
+   "differential": true,
+   "followup_of": "W-02",
+   "note": "The build's suite with its five tests that section 7.1 does not require deselected (test_is_overdue_explicit_now_is_strict, test_datetimes_normalized_to_utc, test_id_guard_skips_store, test_iso_datetime_returns_parsed, test_package_layout). Gate step 1 runs the whole suite, so its FAIL row is expected."
+  }
+ ]
+}
