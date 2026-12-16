@@ -86,17 +86,28 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    `Removed task {id}` and `No tasks.`
    *Must-carry:* the `--due` error text
    `invalid ISO-8601 datetime: {text!r} (example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)`,
-   asserted whole; and a due time `ensure_utc` cannot convert raises
-   `argparse.ArgumentTypeError(f"due time out of range: {text!r}")`. REQUIRED test, by property: in
-   `Etc/GMT-2`, `--due 0001-01-01T00:30`, whose conversion raises `ValueError`, and
-   `--due 9999-12-31T23:30:00-01:00`, whose conversion raises `OverflowError`, each exit `2` with
-   `due time out of range: '<the value>'` and add no task.
+   asserted whole; and a due time `ensure_utc` cannot convert, or whose UTC instant, as
+   `ensure_utc` gives it, is before `0001-01-02T00:00:00+00:00` or not before
+   `9999-12-31T00:00:00+00:00`, raises
+   `argparse.ArgumentTypeError(f"due time out of range: {text!r}")`. `iso_datetime` returns
+   `datetime.fromisoformat(text)` unconverted. REQUIRED test, by property: in `Etc/GMT-2`,
+   `--due 0001-01-01T00:30`, whose conversion raises `ValueError`,
+   `--due 9999-12-31T23:30:00-01:00`, whose conversion raises `OverflowError`, and
+   `--due 9999-12-31T00:00:00Z` and `--due 0001-01-01T23:59:59Z`, inside a day of the ends, and
+   `--due 0001-01-02T01:00`, a naive value whose UTC instant is `0001-01-01T23:00:00Z`, each
+   exit `2` with `due time out of range: '<the value>'` and add no task; `9999-12-30T23:59:59Z` and
+   `0001-01-02T00:00:00Z` are accepted, and `list` then returns `0`.
+   *Must-carry:* the command-line tests of §7.1 run each through `main([...])` on a `tmp_path`
+   database unless the test says otherwise.
    *Must-carry:* tests that depend on the local zone fix it with M1's fixture form:
    `monkeypatch.setenv("TZ", …)`, `time.tzset()`, `yield`, `monkeypatch.undo()`, `time.tzset()`.
    *Must-carry:* the list table: cells joined by two spaces; `ID` right-aligned, `DUE`
    left-aligned, each to its widest cell or header; `S` is `x`, `!` or a space; `DUE` is local
    time as `%Y-%m-%d %H:%M` or `-`. REQUIRED test, by property: with the local time zone UTC, the
-   two tasks of §4.4's example render exactly as its table. REQUIRED tests, by property: in
+   two tasks of §4.4's example, added through `main`, are listed by `main` exactly as its table:
+   `"ID  S  DUE               TITLE\n 1     2030-01-31 17:00  Write report\n 2     -                 Buy milk"`
+   and a newline.
+   REQUIRED tests, by property: in
    `Etc/GMT-2`, a task due `2030-01-31T17:00:00Z` shows `2030-01-31 19:00`; `list` shows `!` for
    a past-due task, `x` for a done one and a space otherwise; and two undated tasks with ids `7`
    and `100` render as exactly `" ID  S  DUE  TITLE\n  7     -    a\n100     -    b"`.

@@ -179,3 +179,79 @@ as §4.4 states them, where all pass. Each fails on the drift it targets:
 The `ENOSPC` stream's `fileno()` returns a real file's descriptor, so the drifted `os.dup2` succeeds
 and `main` returns `1` instead of raising; without it, `os.dup2` raises `UnsupportedOperation`, an
 `OSError`, and only the errno assertion would tell the drift apart.
+
+## 2026-12-16 — Amendment at the todo-56-6 close packet
+
+`todo-56-6` reproduced the contract, and every amendment since todo-56-5 held on it. Its build
+review (`AR_MODE2_BUILDREVIEW_todo-56-6.md`) found five LOW items. The Operator decided each.
+The behaviour change reaches the code only through the next build.
+
+### Behaviour decision
+
+*   **A due time that cannot be shown is refused (§4.4, §6, §7.1 #26, #33; AR3-1).** A2 refused a
+    due time `ensure_utc` cannot convert, but display converts again, to local time.
+    `9999-12-31T23:00:00Z` was accepted, and every later `list` east of UTC ended in an
+    `OverflowError` traceback, as in v0.1.0. `iso_datetime` now also refuses a UTC instant before
+    `0001-01-02T00:00:00+00:00` or not before `9999-12-31T00:00:00+00:00`. Real offsets are
+    under a day, so every accepted value displays in any zone. No add-time check can know the
+    display zone, so a margin is the only refusal that holds.
+    *   The alternative was a fallback `DUE` cell, which would also cover rows already stored.
+        It was not chosen: it adds display behaviour to specify, for years 1 and 9999.
+    *   Rows that v0.1.0 or v0.1.1 already stored are not migrated.
+
+### Tests and gate tightened, with no change in behaviour
+
+| finding | amendment |
+|---|---|
+| AR3-2 #22 bypassed `main` (M2 dropped §7.1's "each through `main([...])`" preamble) | #22 adds the two tasks and lists them through `main`; the golden's M2 bullet quotes the preamble and says #22 runs through `main` |
+| AR3-3 three §4.2 properties guarded only by unrequired tests | #1 adds a `Task` constructed at `+02:00` holding UTC; #2 adds an explicit `now`, strict, at `+02:00` |
+| AR3-4 `iso_datetime`'s return value unguarded (and M2's retrospective question) | §4.4 says the value is returned unconverted; #26 calls `iso_datetime` directly for an aware and a naive input; the golden carries it |
+| AR3-5 gate step 8 compared text, so CRLF passed | step 8 says each comparison reads the files as bytes |
+| observation: `todo --help` into a closed pipe exits `120` | §4.4's exit line scopes the quiet `1` to "while `main` prints" |
+
+The new cases were prototyped against a scratch copy of the build with the widened refusal made.
+All pass there, and each fails on the drift it targets:
+- today's build fails #33's two new bounds;
+- a refusal on one bound only fails the other bound;
+- `list` sorted by title fails the new #22;
+- returning the UTC value fails #26's direct call;
+- `<=` in `is_overdue` fails #2's addition;
+- the validator on `created_at` only fails #1's addition.
+
+### Declined
+
+*   The overdue tie in #12, which is equivalent on SQLite 3.54.1: the case is kept, because it
+    guards the contract's order on any engine that scans differently.
+*   Adopting the build's `test_package_layout`: gate step 7 holds the property, and the test as
+    written would fail on any non-module file.
+*   Re-applying v0.1.0's `test_table_example_utc` beside the promoted suite: `tests/` is
+    build-owned, so a change after promotion is refused at release. The new #22 restores the
+    guard in the next build, and gate step 3 holds it meanwhile.
+
+## 2026-12-16 — Amendment after the todo-56-7 pre-review
+
+The pre-review of `todo-56-7` (`AR_MODE1_PREREVIEW_todo-56-7.md`) found the plan faithful to
+`7433311`, with two LOW guard gaps. The Operator had both amended before the build, and the plan
+carries them by a `plan:` hand-edit. No behaviour changes.
+
+| finding | amendment |
+|---|---|
+| SD01-21 B1's margin was tested only with aware values, so a build that compares a naive value as if it were UTC (the obvious repair of a `TypeError`) passed every test and gate step, and re-admitted AR3-1's traceback | #33 adds the naive `0001-01-02T01:00`, whose UTC instant in the fixed zone is `0001-01-01T23:00:00Z`; §4.4 and the golden say the instant is the one `ensure_utc` gives |
+| SD01-22 M2's synthesizer dropped §4.4's example table, which #22 asserts "exactly", so a #22 built from a derived string would guard nothing after promotion | the golden's list-table must-carry quotes the three lines as one string, with the trailing newline |
+
+The new case was prototyped in the fixed zone beside §4.4 as stated: §4.4 refuses it by the margin,
+and the naive-as-UTC drift accepts it. On every value #26 and #33 already held, the two agree, so
+only this case kills the drift. In the fixed zone the upper end has no naive value that reaches the
+margin: a naive `9999-12-31` value fails conversion. One lower case kills the drift at both ends,
+which it treats alike.
+
+The table is quoted rather than prescribed by a planner rule, because carried text survives
+synthesis verbatim. The quoted string was checked equal to §4.4's block.
+
+### Declined
+
+*   A west-zone case for the upper end: §5.3 allows another zone only where a test says so, and the
+    lower case already kills the drift.
+*   The upper bound to the microsecond (an observation): M2 carries the literal bound, and a build
+    that derives it from `datetime.max` is unlikely. The build review reads the bound.
+*   Rows stored by v0.1.0 or v0.1.1 inside the margin: not migrated, as decided at `7433311`.

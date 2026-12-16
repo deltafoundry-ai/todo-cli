@@ -165,8 +165,13 @@ CREATE TABLE IF NOT EXISTS tasks (
 *   `iso_datetime(text: str) -> datetime` returns `datetime.fromisoformat(text)`; on `ValueError` it
     raises `argparse.ArgumentTypeError(f"invalid ISO-8601 datetime: {text!r} (example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)")`. `@produces: SD-01/cli.iso_datetime`
     When the parsed value is one `ensure_utc` cannot convert (it raises `ValueError` or
-    `OverflowError`, as for a time that falls before year 1 or after year 9999 in UTC),
-    `iso_datetime` raises `argparse.ArgumentTypeError(f"due time out of range: {text!r}")`.
+    `OverflowError`, as for a time that falls before year 1 or after year 9999 in UTC), or one whose
+    UTC instant, as `ensure_utc` gives it, is before `0001-01-02T00:00:00+00:00` or not before
+    `9999-12-31T00:00:00+00:00`,
+    `iso_datetime` raises `argparse.ArgumentTypeError(f"due time out of range: {text!r}")`. Every
+    due time it accepts can therefore be shown in any local time zone. The value it returns is
+    `datetime.fromisoformat(text)` unconverted: an aware value keeps its offset, and a naive value
+    stays naive.
 
 **`parse_arguments(argv: list[str] | None = None) -> argparse.Namespace`** builds the parser and `@produces: SD-01/cli.parse_arguments`
 returns `parser.parse_args(argv)`. The parser:
@@ -236,7 +241,8 @@ raises `SystemExit(2)`, which `main` does not catch. No other exception is caugh
 `CliError` and `sqlite3.Error` around `run`, `BrokenPipeError` around the `print`, and nothing else.
 
 **Exit status:** `0` on success; `1` for an unknown task id, a title that is empty after stripping
-whitespace, an unusable database file, or a standard output closed by its reader; `2` for an
+whitespace, an unusable database file, or a standard output closed by its reader while `main`
+prints; `2` for an
 invalid command line, a due time that is not ISO-8601 included, and one out of range.
 
 ### 4.5 Entry Points (`__main__.py`, `cli.py`)
@@ -310,6 +316,8 @@ Each is carried by the REQUIRED test or gate step named beside it.
 *   **A closed standard output reported as an error.** It ends `main` quietly with `1` (§7.1 #34).
 *   **An error naming the wrong argument.** A due time out of range is refused as a due time, not
     as a title (§7.1 #33).
+*   **A due time that cannot be shown.** Every due time `add` accepts can be listed in any local
+    time zone (§7.1 #26, #33).
 *   **A module beyond §2's list.** `src/todo/` holds exactly `__init__.py`, `__main__.py`,
     `cli.py`, `models.py` and `storage.py`, and no other module (§7.2 step 7).
 
@@ -326,9 +334,12 @@ Each item is a REQUIRED test, stated by the property it asserts. "In the fixed z
 
 1.  In the fixed zone, `ensure_utc` returns an aware datetime with `utcoffset() == timedelta(0)`:
     for an aware input at `+02:00`, the same instant; for the naive `2030-01-01T12:00`, exactly
-    `2030-01-01T10:00Z`.
+    `2030-01-01T10:00Z`. A `Task` constructed directly with `created_at` and `due_at` both given at
+    `+02:00` holds each as the same instant with `utcoffset() == timedelta(0)`.
 2.  In the fixed zone, `Task.is_overdue()` (with no `now`) is `True` for a task due an hour ago, and `False` for the same task done,
-    for a task with no due time, and for a task due an hour from now.
+    for a task with no due time, and for a task due an hour from now. With `now` given, a task due
+    at `d` has `is_overdue(now=d)` `False`, and `is_overdue(now=…)` `True` for the instant one
+    microsecond after `d` given at `+02:00`.
 3.  `Task(id=1, title=…, created_at=…)` raises `pydantic.ValidationError` for each of the titles
     `""`, `"   "` and `"\t\n"`; with the title `" a "` it is valid and its `title` is `" a "`.
 4.  `Task(id=1, title="t")`, with no `created_at`, raises `pydantic.ValidationError`.
@@ -378,8 +389,9 @@ unless it says otherwise:
 21. `add "write tests"` prints `Added task 1: write tests`; `done 1` prints
     `Completed task 1: write tests`; `list` then shows `x` in the `S` cell; `rm 1` prints
     `Removed task 1`; `list` then prints exactly `No tasks.`; each returns `0`.
-22. In the zone `UTC` (set as §5.3 sets the fixed zone), the two tasks of §4.4's example produce
-    exactly that table.
+22. In the zone `UTC` (set as §5.3 sets the fixed zone), after `add "Write report" --due
+    2030-01-31T17:00` and `add "Buy milk"`, `main(["--db", db, "list"])` returns `0` and prints
+    exactly §4.4's example table and a newline.
 23. In the fixed zone, `list` over one task due `2030-01-31T17:00:00Z` shows `2030-01-31 19:00`
     in its `DUE` cell.
 24. Over a past-due task, a future task, a past-due done task and an undated task:
@@ -387,8 +399,11 @@ unless it says otherwise:
     `S` cell, `x` in the done task's, and a space in the future and undated tasks'.
 25. `format_tasks` over two undated tasks with ids `7` and `100` and titles `a` and `b` returns
     exactly `" ID  S  DUE  TITLE\n  7     -    a\n100     -    b"`.
-26. `--due` accepts `2030-01-01T10:00:00+02:00`, `2030-01-01T10:00:00Z` and `2030-01-01`, each
-    returning `0`.
+26. In the fixed zone, `--due` accepts `2030-01-01T10:00:00+02:00`, `2030-01-01T10:00:00Z`,
+    `2030-01-01`, `9999-12-30T23:59:59Z` and `0001-01-02T00:00:00Z`, each returning `0`, and `list`
+    then returns `0`. Called directly, `iso_datetime("2030-01-01T12:00:00+02:00")` returns a value
+    whose `utcoffset()` is `timedelta(hours=2)`, and `iso_datetime("2030-01-01T12:00")` returns a
+    naive value.
 27. After `monkeypatch.chdir(tmp_path)`, `main([])` raises `SystemExit` with code `2`, and standard
     error contains `the following arguments are required: COMMAND`.
 28. After `monkeypatch.chdir(tmp_path)`, `main(["add", "here"])` returns `0` and creates
@@ -409,7 +424,8 @@ unless it says otherwise:
 32. On an empty database, `done 99999999999999999999`, `rm 9223372036854775808` and
     `rm -9223372036854775809` each return `1` with standard error exactly `todo: error: no task with id <the id as given>\n`, and no
     `Traceback`; `done 9223372036854775807` returns `1` with the same line for its id.
-33. In the fixed zone, for `value` each of `0001-01-01T00:30` and `9999-12-31T23:30:00-01:00`,
+33. In the fixed zone, for `value` each of `0001-01-01T00:30`, `9999-12-31T23:30:00-01:00`,
+    `9999-12-31T00:00:00Z`, `0001-01-01T23:59:59Z` and `0001-01-02T01:00`,
     `main(["--db", db, "add", "x", "--due", value])` raises `SystemExit` with code `2`, standard
     error contains `f"due time out of range: {value!r}"` and not `title must not be empty`, and
     `list` afterwards prints exactly `No tasks.`
@@ -465,7 +481,8 @@ timeout on every subprocess. No step needs the Operator.
 8.  **The fixed files.** `pyproject.toml` is byte-identical to its copy in the build's first
     commit (`git show $(git rev-list --max-parents=0 HEAD):pyproject.toml`), and that copy is
     byte-identical to §4.1's block except for its `version = "…"` line. `src/todo/__init__.py` is
-    byte-identical to §4.1's block.
+    byte-identical to §4.1's block. Each comparison reads the files as bytes, so a change of line
+    ending fails it.
 
 **Overall:** PASS when every step passes.
 
