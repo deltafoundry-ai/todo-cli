@@ -1,4 +1,4 @@
-"""The Task model and datetime helpers."""
+"""The task model and timezone normalization."""
 
 from __future__ import annotations
 
@@ -8,7 +8,10 @@ from pydantic import BaseModel, field_validator
 
 
 def ensure_utc(value: datetime) -> datetime:
-    """Return ``value`` as an aware UTC datetime; naive values are local time."""
+    """Return ``value`` as an aware UTC datetime.
+
+    A naive value is read as local time; an aware value keeps its instant.
+    """
     if value.tzinfo is None or value.utcoffset() is None:
         value = value.astimezone()
     return value.astimezone(timezone.utc)
@@ -23,7 +26,7 @@ class Task(BaseModel):
 
     @field_validator("created_at", "due_at")
     @classmethod
-    def _to_utc(cls, value: datetime | None) -> datetime | None:
+    def _normalize_datetime(cls, value: datetime | None) -> datetime | None:
         if value is None:
             return None
         return ensure_utc(value)
