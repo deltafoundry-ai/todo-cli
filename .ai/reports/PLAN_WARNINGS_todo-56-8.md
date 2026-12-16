@@ -2,7 +2,8 @@
 
 **Build:** `todo-56-8`, planned from SD-01 Todo CLI at this repository's commit `d5f22cf` (the
 build's plan commit `6065ccd`). The directive there is as amended at `a3572ae` and `225cb3e`;
-`d5f22cf` changed only the version. 2 milestones. No hand-edit.
+`d5f22cf` changed only the version. 2 milestones. Hand-edited after the pre-review at `a1cbd89`, to
+carry `79d5b8f`, so the plan source is now `79d5b8f`.
 **Recorded:** 2026-12-16, by the Project Architect.
 
 ## How the warnings were read
@@ -33,6 +34,22 @@ introduces M1's Acceptance Criteria 1–16, which follow it in the same file and
 in order and complete. Its numbers and M1's local numbers coincide.
 
 **Disposition: accepted without a hand edit.** Nothing is missing from what the coding agent sees.
+
+## After the hand-edit `a1cbd89`
+
+The pre-review's SD01-23 was amended at `79d5b8f` (decided by the Operator), with §6's platform
+wording. The Project Architect carried it into the plan with the Operator's approval:
+- M2's AC17 became §7.1's amended #33, which also refuses `1000-01-01T23:59:59.999999Z`;
+- M2's carried text and the plan file were replaced with the planner's output from the amended
+  golden.
+
+M1 is unchanged, and §6's new wording reached no milestone's text. Replayed after the edit:
+- the five detectors give the same single warning, W-1, on the same line;
+- the plan file is byte-identical to the amended golden;
+- both carried sections are byte-identical to what `_carry_appendices` produces;
+- §7.1's items match the acceptance criteria as before: #33 verbatim, and the same four
+  restatements (#20, #22, #23, #26);
+- `read_plan_source` resolves the plan source to `79d5b8f`.
 
 ## Checked by hand
 

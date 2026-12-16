@@ -5,7 +5,7 @@ For the Adversarial Reviewer, both modes. Where this brief is silent, your perso
 ## Why this build exists
 
 `todo-56-8` implements **SD-01 Todo CLI** as amended at the todo-56-7 close packet (`a3572ae`) and
-after the release of v0.1.2 (`225cb3e`). It is the fourth build of `todo` to run, and its release is
+after the release of v0.1.2 (`225cb3e`), and after this build's pre-review (`79d5b8f`). It is the fourth build of `todo` to run, and its release is
 to be **v0.1.3**. It has 2 milestones:
 
 | milestone | covers | writes | §7.1 tests |
@@ -13,9 +13,13 @@ to be **v0.1.3**. It has 2 milestones:
 | M1 — Package, Model and Storage | contract §4.1, §4.2, §4.3 | `pyproject.toml` (kept as the tree holds it), `src/todo/__init__.py`, `models.py`, `storage.py`; `tests/test_models.py`, `tests/test_storage.py` | #1–#16 |
 | M2 — Command-Line Interface | contract §4.4, §4.5 | `src/todo/cli.py`, `__main__.py`; `tests/test_cli.py` | #17–#34 |
 
-**The plan's commit** is `6065ccd`, made from this repository's `d5f22cf`. There is no hand-edit,
-so the plan source is `d5f22cf`. Its directive is the one `225cb3e` left; `d5f22cf` changed only
-the version.
+**The plan's commits:**
+- the plan commit `6065ccd`, made from this repository's `d5f22cf`, whose directive is the one
+  `225cb3e` left (`d5f22cf` changed only the version);
+- the `plan:` hand-edit `a1cbd89`, made after the pre-review. It carries `79d5b8f` (see "After the
+  pre-review" below).
+
+So the plan source is `79d5b8f`.
 
 ## What changed since the last promoted build
 
@@ -23,7 +27,8 @@ The last promoted build is **`todo-56-7`**: promotion commit `fb31ac8`, released
 **v0.1.2** (`b274a6e`). This repository's `src/` and `tests/` are that build's. Since then, only the
 version (`d5f22cf`) has changed outside the directive.
 
-**The directive.** SD-01 was amended twice. `.architect.md` holds the reasons:
+**The directive.** SD-01 was amended twice before the plan, and once after the pre-review (below).
+`.architect.md` holds the reasons:
 - at `a3572ae`, from todo-56-7's build review (AR4-1 and O3);
 - at `225cb3e`, from a finding outside the method. On Linux with Python 3.11 to 3.13,
   `strftime("%Y")` does not zero-pad a year below 1000. v0.1.2 stored such a due time in a form
@@ -68,7 +73,24 @@ criteria follow in the same file, so it was accepted without a hand edit. Four a
 are restated rather than verbatim (#20, #22, #23, #26), and the record lists each. **Mode 1:** say
 whether any restatement narrows what §7.1 asserts.
 
+## After the pre-review
+
+`AR_MODE1_PREREVIEW_todo-56-8.md` found SD01-23 (LOW) and one observation. The Operator had both
+acted on before the build, with no behaviour change:
+
+| item | amendment (`79d5b8f`) and plan edit (`a1cbd89`) |
+|---|---|
+| SD01-23 C1's lower bound pinned only to the second | #33 and the golden refuse `1000-01-01T23:59:59.999999Z`. M2's AC17 and its carried text carry it |
+| observation: §6's "on any platform" | §6 says "on Linux and macOS". No milestone's text held the old wording |
+
+The new value was prototyped on a scratch copy: the bound as stated refuses it, and a bound half a
+second early accepts it and fails only that case. **Mode 2 proves it on the build:** the
+pre-review's part-2 mutant (`<= 1000-01-01T23:59:59Z`, or a bound at `…23:59:59.5Z`) joins part 1.
+
 ## Watch items
+
+Item 1 was taken up by the pre-review; SD01-23 above is its amendment. It stays listed so that
+Mode 2 confirms it on the build.
 
 Your persona's mutation set includes the guard of every amendment since todo-56-7 (part 1). Beyond
 that:
@@ -131,7 +153,7 @@ that:
 | what | where |
 |---|---|
 | the directive | `<checkout>/.ai/_directives/SD_01_Todo_CLI.md` (front door), `.contract.md`, `.golden.md`; its history in `.architect.md` |
-| the plan | `<framework>/data/todo-56-8/.ai/milestones/MILESTONE_1.md`, `MILESTONE_2.md`, `MILESTONE_PLAN_SD_01_Todo_CLI.md`; synthesis prompts in `.ai/synthesis/` |
+| the plan | `<framework>/data/todo-56-8/.ai/milestones/MILESTONE_1.md`, `MILESTONE_2.md`, `MILESTONE_PLAN_SD_01_Todo_CLI.md`; synthesis prompts in `.ai/synthesis/`; the hand-edit `a1cbd89` |
 | the plan-warnings record | `<checkout>/.ai/reports/PLAN_WARNINGS_todo-56-8.md` |
 | the last build's reviews and close | `<checkout>/.ai/reports/AR_MODE1_PREREVIEW_todo-56-7.md`, `AR_MODE2_BUILDREVIEW_todo-56-7.md`, `AR_MODE2_POOL_todo-56-7.json`, `CLOSE_PACKET_todo-56-7.md` |
 | the gate (Mode 2) | contract §7.2, 8 steps (step 4's database row as amended at `a3572ae`); the script `scripts/verify_sd_01_todo_cli.py` in the build and the report `<checkout>/.ai/reports/GATE_SD_01_Todo_CLI_todo-56-8.md`, both written after the build |
