@@ -255,3 +255,29 @@ synthesis verbatim. The quoted string was checked equal to §4.4's block.
 *   The upper bound to the microsecond (an observation): M2 carries the literal bound, and a build
     that derives it from `datetime.max` is unlikely. The build review reads the bound.
 *   Rows stored by v0.1.0 or v0.1.1 inside the margin: not migrated, as decided at `7433311`.
+
+## 2026-12-16 — Amendment at the todo-56-7 close packet
+
+`todo-56-7` reproduced the contract, and every amendment since todo-56-6 held on it. Its build
+review (`AR_MODE2_BUILDREVIEW_todo-56-7.md`) found two LOW items. The Operator decided each. No
+behaviour changes. The tests and the gate step reach the code only through the next build.
+
+| finding | amendment |
+|---|---|
+| AR4-1 §6 says the database error is one `todo: error:` line and cites #20, but #20 and gate step 4 pinned only its prefix. The oracle's suite held the line count, and the promotion of todo-56-7 drops it: a second line on standard error (a "hint") passed the build's suite and the gate | #20 and gate step 4 require one line ending in `\n`; the golden's error-line must-carry says the prefix is asserted on that one line. §6 no longer cites #33 for the one-line rule: #33's refusal is argparse's, two lines with `usage:` |
+| O3 the upper bound held only to the second: a bound of `9999-12-30T23:59:59.999999` passed every test and the gate | #26 and the golden accept `9999-12-30T23:59:59.999999Z` |
+
+Both were prototyped on a scratch copy of the build. The amended #20 passes on the build and
+fails on the reviewer's second-line mutant (W-10). The new #26 value is accepted by the build and
+refused by the microsecond-bound mutant (P2-01).
+
+AR4-2, the README's closed-output line, is the README's, not the directive's: §4.4 already scopes
+the quiet `1` to "while `main` prints". The README is narrowed at the promotion of todo-56-7.
+
+### Declined
+
+*   Re-applying the oracle's `test_unusable_database` beside the promoted suite, to keep AR4-1's
+    guard in v0.1.2: `tests/` is build-owned, and release refuses a change after promotion. The
+    property is unguarded from v0.1.2 until the next build; no known build breaks it.
+*   Migrating, or showing, rows that v0.1.0 or v0.1.1 stored inside the margin (O2): as decided at
+    `7433311`. A release note names the work-around.

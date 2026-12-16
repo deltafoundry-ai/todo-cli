@@ -309,7 +309,8 @@ Each is carried by the REQUIRED test or gate step named beside it.
 *   **`main` catching argparse's `SystemExit`.** An invalid command line exits `2` through
     argparse (§7.1 #17, #27).
 *   **A traceback for a runtime error of §4.4's exit table.** Each is one `todo: error: …` line
-    (§7.1 #18, #19, #20, #32, #33).
+    (§7.1 #18, #19, #20, #32). A due time out of range is refused by argparse, with no traceback
+    (§7.1 #33).
 *   **`main` catching any other exception.** An exception from `run` that is not `CliError` or
     `sqlite3.Error`, and one from the `print` that is not `BrokenPipeError`, propagates out of
     `main` (§7.1 #30).
@@ -384,8 +385,8 @@ unless it says otherwise:
 19. `add ""` and `add "   "` each return `1` with standard error exactly
     `todo: error: title must not be empty\n`, and `list` afterwards prints exactly `No tasks.`
 20. `--db <tmp_path>/nope/x.db list` (a directory that does not exist) returns `1`; standard
-    error starts with `f"todo: error: cannot use database {path!r}: "`, where `path` is the string
-    given to `--db`, and holds no `Traceback`.
+    error is one line ending in `\n`, which starts with `f"todo: error: cannot use database {path!r}: "`,
+    where `path` is the string given to `--db`, and holds no `Traceback`.
 21. `add "write tests"` prints `Added task 1: write tests`; `done 1` prints
     `Completed task 1: write tests`; `list` then shows `x` in the `S` cell; `rm 1` prints
     `Removed task 1`; `list` then prints exactly `No tasks.`; each returns `0`.
@@ -400,10 +401,10 @@ unless it says otherwise:
 25. `format_tasks` over two undated tasks with ids `7` and `100` and titles `a` and `b` returns
     exactly `" ID  S  DUE  TITLE\n  7     -    a\n100     -    b"`.
 26. In the fixed zone, `--due` accepts `2030-01-01T10:00:00+02:00`, `2030-01-01T10:00:00Z`,
-    `2030-01-01`, `9999-12-30T23:59:59Z` and `0001-01-02T00:00:00Z`, each returning `0`, and `list`
-    then returns `0`. Called directly, `iso_datetime("2030-01-01T12:00:00+02:00")` returns a value
-    whose `utcoffset()` is `timedelta(hours=2)`, and `iso_datetime("2030-01-01T12:00")` returns a
-    naive value.
+    `2030-01-01`, `9999-12-30T23:59:59Z`, `9999-12-30T23:59:59.999999Z` and `0001-01-02T00:00:00Z`,
+    each returning `0`, and `list` then returns `0`. Called directly,
+    `iso_datetime("2030-01-01T12:00:00+02:00")` returns a value whose `utcoffset()` is
+    `timedelta(hours=2)`, and `iso_datetime("2030-01-01T12:00")` returns a naive value.
 27. After `monkeypatch.chdir(tmp_path)`, `main([])` raises `SystemExit` with code `2`, and standard
     error contains `the following arguments are required: COMMAND`.
 28. After `monkeypatch.chdir(tmp_path)`, `main(["add", "here"])` returns `0` and creates
@@ -463,8 +464,8 @@ timeout on every subprocess. No step needs the Operator.
         `invalid ISO-8601 datetime: 'tomorrow' (example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)\n`;
     *   with no arguments exits `2`, standard error contains
         `the following arguments are required: COMMAND`;
-    *   `--db nope/x.db list` exits `1`, standard error starts with
-        `todo: error: cannot use database 'nope/x.db': ` and holds no `Traceback`;
+    *   `--db nope/x.db list` exits `1`, standard error is one line ending in `\n`, which starts
+        with `todo: error: cannot use database 'nope/x.db': ` and holds no `Traceback`;
     *   `done 99999999999999999999` exits `1`, standard error exactly
         `todo: error: no task with id 99999999999999999999\n`.
 

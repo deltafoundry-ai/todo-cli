@@ -63,7 +63,7 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    through argparse.
    *Must-carry:* the error lines, each on standard error, each returning `1`. Asserted by
    equality: `todo: error: no task with id {id}` and `todo: error: title must not be empty`.
-   Asserted by prefix, since `{exc}` is SQLite's wording:
+   Asserted by prefix, since `{exc}` is SQLite's wording, on a standard error that is that one line:
    `todo: error: cannot use database {args.db!r}: {exc}`, the prefix running through `{args.db!r}: `.
    *Must-carry:* an `id` outside `-2**63` to `2**63 - 1` is an id with no task: `run` raises
    `CliError(f"no task with id {id}")` before the store sees it. REQUIRED test, by property:
@@ -95,8 +95,9 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    `--due 9999-12-31T23:30:00-01:00`, whose conversion raises `OverflowError`, and
    `--due 9999-12-31T00:00:00Z` and `--due 0001-01-01T23:59:59Z`, inside a day of the ends, and
    `--due 0001-01-02T01:00`, a naive value whose UTC instant is `0001-01-01T23:00:00Z`, each
-   exit `2` with `due time out of range: '<the value>'` and add no task; `9999-12-30T23:59:59Z` and
-   `0001-01-02T00:00:00Z` are accepted, and `list` then returns `0`.
+   exit `2` with `due time out of range: '<the value>'` and add no task; `9999-12-30T23:59:59Z`,
+   `9999-12-30T23:59:59.999999Z` and `0001-01-02T00:00:00Z` are accepted, and `list` then returns
+   `0`.
    *Must-carry:* the command-line tests of §7.1 run each through `main([...])` on a `tmp_path`
    database unless the test says otherwise.
    *Must-carry:* tests that depend on the local zone fix it with M1's fixture form:
