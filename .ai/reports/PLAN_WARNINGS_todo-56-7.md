@@ -2,7 +2,8 @@
 
 **Build:** `todo-56-7`, planned from SD-01 Todo CLI at this repository's commit `fc0536c` (the
 build's plan commit `84d3983`). The directive there is as amended at `7433311`; `fc0536c` changed
-only the version. 2 milestones. No hand-edit.
+only the version. 2 milestones. Hand-edited after the pre-review at `e208603`, to carry `239d476`, so the plan source
+is now `239d476`.
 **Recorded:** 2026-12-16, by the Project Architect.
 
 ## How the warnings were read
@@ -36,6 +37,22 @@ M1 states the same mapping in a form the detector reads ("Authoritative items 1�
 **Disposition: accepted without a hand edit.** The only gap is the numbering: a test named for
 §7.1's number and one named for M2's local number guard the same property. Nothing to amend: the
 golden prescribes by property, never by number, and this line is the synthesizer's.
+
+## After the hand-edit `e208603`
+
+The pre-review's SD01-21 and SD01-22 were amended at `239d476` (decided by the Operator). The
+Project Architect carried them into the plan with the Operator's approval:
+- M2's AC17 became §7.1's amended #33;
+- M2's `iso_datetime` rule now names the instant as the one `ensure_utc` gives;
+- M2's carried text and the plan file were replaced with the planner's output from the amended
+  golden.
+
+M1 is unchanged. Replayed after the edit:
+- the five detectors give the same single warning, W-1, on the same line;
+- the plan file is byte-identical to the amended golden;
+- both carried sections are byte-identical to what `_carry_appendices` produces;
+- §7.1's 34 items match the acceptance criteria as before (33 verbatim, #23 annotated);
+- `read_plan_source` resolves the plan source to `239d476`.
 
 ## Checked by hand
 

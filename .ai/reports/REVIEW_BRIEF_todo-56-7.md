@@ -4,17 +4,21 @@ For the Adversarial Reviewer, both modes. Where this brief is silent, your perso
 
 ## Why this build exists
 
-`todo-56-7` implements **SD-01 Todo CLI** as amended at the todo-56-6 close packet (`7433311`). It
-is the third build of `todo` to run, and its release is to be **v0.1.2**. It has 2 milestones:
+`todo-56-7` implements **SD-01 Todo CLI** as amended at the todo-56-6 close packet (`7433311`), and
+after this build's pre-review at `239d476`. It is the third build of `todo` to run, and its release is to be **v0.1.2**. It has 2 milestones:
 
 | milestone | covers | writes | §7.1 tests |
 |---|---|---|---|
 | M1 — Package, Model and Storage | contract §4.1, §4.2, §4.3 | `pyproject.toml` (kept as the tree holds it), `src/todo/__init__.py`, `models.py`, `storage.py`; `tests/test_models.py`, `tests/test_storage.py` | #1–#16 |
 | M2 — Command-Line Interface | contract §4.4, §4.5 | `src/todo/cli.py`, `__main__.py`; `tests/test_cli.py` | #17–#34 |
 
-**The plan's commit** is `84d3983`, made from this repository's `fc0536c`. There is no hand-edit,
-so the plan source is `fc0536c`. Its directive is the one `7433311` left; `fc0536c` changed only
-the version.
+**The plan's commits:**
+- the plan commit `84d3983`, made from this repository's `fc0536c`, whose directive is the one
+  `7433311` left (`fc0536c` changed only the version);
+- the `plan:` hand-edit `e208603`, made after the pre-review. It carries `239d476` (see "After the
+  pre-review" below).
+
+So the plan source is `239d476`.
 
 ## What changed since the last promoted build
 
@@ -22,8 +26,8 @@ The last promoted build is **`todo-56-6`**: promotion commit `aec903f`, released
 **v0.1.1** (`f40bffa`). This repository's `src/` and `tests/` are that build's. Since then, only
 the README (`0ec5150`) and the version (`fc0536c`) have changed.
 
-**The directive.** SD-01 was amended once, at `7433311`, from todo-56-6's build review (AR3-1 to
-AR3-5 and one observation). `.architect.md` holds the reasons and the finding-to-amendment map.
+**The directive.** SD-01 was amended at `7433311`, from todo-56-6's build review (AR3-1 to AR3-5
+and one observation), and at `239d476`, from this build's pre-review. `.architect.md` holds the reasons and the finding-to-amendment map.
 §7.1 keeps 34 tests and §7.2 keeps 8 steps. The contract carries 12 `@produces` tags.
 
 **Deliberate departures from the promoted code**, each decided by the Operator:
@@ -57,7 +61,26 @@ Suite" specification says "Implements tests #17 through #34 from Contract §7.1"
 text does not hold. The same file's Acceptance Criteria 1–18 are those tests, verbatim. It was
 accepted without a hand edit. **Mode 1:** say whether the local numbering costs anything.
 
+## After the pre-review
+
+`AR_MODE1_PREREVIEW_todo-56-7.md` found SD01-21 and SD01-22 (both LOW). The Operator had both
+amended before the build, with no behaviour change:
+
+| finding | amendment (`239d476`) and plan edit (`e208603`) |
+|---|---|
+| SD01-21 no naive value reaches B1's margin | #33 adds the naive `0001-01-02T01:00` (UTC `0001-01-01T23:00:00Z` in the fixed zone), refused; §4.4 says the instant is the one `ensure_utc` gives. M2's AC17 and its `iso_datetime` rule carry it |
+| SD01-22 M2 lost §4.4's example table | the golden quotes the three lines where #22 asserts them, so M2's carried text holds them |
+
+The new case was prototyped beside §4.4 as stated. §4.4 refuses it, and the naive-as-UTC drift
+accepts it. **Mode 2 proves both on the build:** the naive-as-UTC mutant and the `DUE`-width
+mutant (`due_width = len("DUE")`) join part 1, and the pre-review's prediction table names the
+rest. Check that the build's #22 compares with the quoted literal, not with a string that
+`format_tasks` renders.
+
 ## Watch items
+
+Items 1 and 4 were taken up by the pre-review and are now amended (above). They stay listed so
+that Mode 2 confirms them on the build. Item 3 was cleared as an Operator-decided scope.
 
 Your persona's mutation set includes the guard of every amendment since todo-56-6 (part 1). Beyond
 that:
@@ -121,10 +144,10 @@ that:
 | what | where |
 |---|---|
 | the directive | `<checkout>/.ai/_directives/SD_01_Todo_CLI.md` (front door), `.contract.md`, `.golden.md`; its history and the finding-to-amendment map in `.architect.md` |
-| the plan | `<framework>/data/todo-56-7/.ai/milestones/MILESTONE_1.md`, `MILESTONE_2.md`, `MILESTONE_PLAN_SD_01_Todo_CLI.md`; synthesis prompts in `.ai/synthesis/` |
+| the plan | `<framework>/data/todo-56-7/.ai/milestones/MILESTONE_1.md`, `MILESTONE_2.md`, `MILESTONE_PLAN_SD_01_Todo_CLI.md`; synthesis prompts in `.ai/synthesis/`; the hand-edit `e208603` |
 | the plan-warnings record | `<checkout>/.ai/reports/PLAN_WARNINGS_todo-56-7.md` |
 | the last build's reviews and close | `<checkout>/.ai/reports/AR_MODE1_PREREVIEW_todo-56-6.md`, `AR_MODE2_BUILDREVIEW_todo-56-6.md`, `AR_MODE2_POOL_todo-56-6.json`, `CLOSE_PACKET_todo-56-6.md` |
-| the gate (Mode 2) | contract §7.2, 8 steps (step 8 as amended at `7433311`); the script `scripts/verify_sd_01_todo_cli.py` in the build and the report `<checkout>/.ai/reports/GATE_SD_01_Todo_CLI_todo-56-7.md`, both written after the build |
+| the gate (Mode 2) | contract §7.2, 8 steps (step 8 as amended at `7433311`; `239d476` left §7.2 as it was); the script `scripts/verify_sd_01_todo_cli.py` in the build and the report `<checkout>/.ai/reports/GATE_SD_01_Todo_CLI_todo-56-7.md`, both written after the build |
 | the anchor record (Mode 2) | `deltactl eval anchors --directive SD_01_Todo_CLI --build todo-56-7 --directives-dir .ai/_directives`; 12 `@produces` tags |
 | your reports | `<checkout>/.ai/reports/AR_MODE1_PREREVIEW_todo-56-7.md`, `AR_MODE2_BUILDREVIEW_todo-56-7.md`, `AR_MODE2_POOL_todo-56-7.json` |
 
