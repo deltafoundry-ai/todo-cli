@@ -28,7 +28,7 @@ paths = ["pyproject.toml"]
 promote = "drop"
 source = "build"
 publish = true
-reason = "The package as the directive prescribes it. Its version is the architect's: bump it here and in scaffold/todo/pyproject.toml together, or the next promotion reverts it."
+reason = "The package as the directive prescribes it. Its version is the architect's: bump it here and in scaffold/todo/pyproject.toml together, before deltactl init, because a build keeps the version its scaffolded tree holds and promotion takes the build's copy."
 
 # --- Repository-owned and published ---
 

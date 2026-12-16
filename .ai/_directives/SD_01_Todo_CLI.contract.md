@@ -22,7 +22,8 @@ lists, completes and removes tasks kept in a SQLite file. Storage is asynchronou
 **Files the build writes:**
 
 *   `pyproject.toml` — the package, its dependencies, its `dev` extra, its entry point and the
-    pytest configuration (§4.1). Its `version` value is kept as the tree has it.
+    pytest configuration (§4.1). The tree already holds it, and the build leaves it byte for byte
+    as it is, `version` included.
 *   `src/todo/__init__.py` — the package docstring and `__version__` (§4.1)
 *   `src/todo/models.py` — `ensure_utc` and the `Task` model (§4.2)
 *   `src/todo/storage.py` — the schema and the async `TaskStore` (§4.3)
@@ -51,7 +52,8 @@ file named for it in §2.
 
 ### 4.1 Package (`pyproject.toml`, `src/todo/__init__.py`)
 
-`pyproject.toml` is exactly this, with `version` left at the value the tree already holds:
+`pyproject.toml` is in the tree before the build, and the build leaves it byte for byte as it is.
+It is exactly this, where `…` stands for the version the tree holds:
 
 ```toml
 [build-system]
@@ -60,7 +62,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "todo"
-version = "0.1.0"
+version = "…"
 description = "A small command-line to-do list backed by SQLite"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -301,9 +303,10 @@ Each is carried by the REQUIRED test or gate step named beside it.
 *   **`main` catching argparse's `SystemExit`.** An invalid command line exits `2` through
     argparse (§7.1 #17, #27).
 *   **A traceback for a runtime error of §4.4's exit table.** Each is one `todo: error: …` line
-    (§7.1 #18, #19, #20, #32).
+    (§7.1 #18, #19, #20, #32, #33).
 *   **`main` catching any other exception.** An exception from `run` that is not `CliError` or
-    `sqlite3.Error` propagates out of `main` (§7.1 #30).
+    `sqlite3.Error`, and one from the `print` that is not `BrokenPipeError`, propagates out of
+    `main` (§7.1 #30).
 *   **A closed standard output reported as an error.** It ends `main` quietly with `1` (§7.1 #34).
 *   **An error naming the wrong argument.** A due time out of range is refused as a due time, not
     as a title (§7.1 #33).
@@ -392,19 +395,24 @@ unless it says otherwise:
     `tmp_path / "todo.db"`.
 29. `python -m todo --db <tmp_path file> add hi`, run as a subprocess of `sys.executable` with
     `cwd=tmp_path` and `timeout=10`, exits `0` with `Added task 1: hi` on standard output.
-30. With `TaskStore.list` patched to raise `KeyError`, `main(["--db", db, "list"])` raises
-    `KeyError`.
+30. With `TaskStore.list` patched to raise each of `KeyError("k")`,
+    `PermissionError(errno.EACCES, "denied")` and `BrokenPipeError(errno.EPIPE, "pipe")`,
+    `main(["--db", db, "list"])` raises that same exception. With `sys.stdout` replaced by an object
+    whose `write` raises `OSError(errno.ENOSPC, "No space left on device")` and whose `fileno()`
+    returns the descriptor of an open file under `tmp_path`, `main(["--db", db, "list"])` raises
+    an `OSError` whose `errno` is `errno.ENOSPC`.
 31. With `COLUMNS=200` in the environment, `parse_arguments(["--help"])` raises `SystemExit` with
     code `0`, and its standard output contains `usage: todo `, `--db PATH`, `A small to-do list.`,
     the `--db` help and the four subcommand helps of §4.4; `parse_arguments(["add", "--help"])`
     output contains `--due DATETIME`, `task title` and the `--due` help;
     `parse_arguments(["list", "--help"])` output contains the `--overdue` help.
-32. On an empty database, `done 99999999999999999999` and `rm 9223372036854775808` each return `1`
-    with standard error exactly `todo: error: no task with id <the id as given>\n`, and no
+32. On an empty database, `done 99999999999999999999`, `rm 9223372036854775808` and
+    `rm -9223372036854775809` each return `1` with standard error exactly `todo: error: no task with id <the id as given>\n`, and no
     `Traceback`; `done 9223372036854775807` returns `1` with the same line for its id.
-33. In the fixed zone, `main(["--db", db, "add", "x", "--due", "0001-01-01T00:30"])` raises
-    `SystemExit` with code `2`, standard error contains `due time out of range: '0001-01-01T00:30'`
-    and not `title must not be empty`, and `list` afterwards prints exactly `No tasks.`
+33. In the fixed zone, for `value` each of `0001-01-01T00:30` and `9999-12-31T23:30:00-01:00`,
+    `main(["--db", db, "add", "x", "--due", value])` raises `SystemExit` with code `2`, standard
+    error contains `f"due time out of range: {value!r}"` and not `title must not be empty`, and
+    `list` afterwards prints exactly `No tasks.`
 34. `python -m todo --db <tmp_path file> list`, run as a subprocess of `sys.executable` with
     `cwd=tmp_path`, `timeout=10`, and standard output the write end of an `os.pipe()` whose read end
     was closed before the run, exits `1` with empty standard error.
@@ -454,8 +462,10 @@ timeout on every subprocess. No step needs the Operator.
     `__init__.py`, `__main__.py`, `cli.py`, `models.py` and `storage.py`, and `src/todo/` holds no
     subdirectory other than `__pycache__`.
 
-8.  **The fixed files.** `pyproject.toml` and `src/todo/__init__.py` are byte-identical to §4.1's
-    two blocks, except that `pyproject.toml`'s `version = "…"` line may hold any version.
+8.  **The fixed files.** `pyproject.toml` is byte-identical to its copy in the build's first
+    commit (`git show $(git rev-list --max-parents=0 HEAD):pyproject.toml`), and that copy is
+    byte-identical to §4.1's block except for its `version = "…"` line. `src/todo/__init__.py` is
+    byte-identical to §4.1's block.
 
 **Overall:** PASS when every step passes.
 

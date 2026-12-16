@@ -10,7 +10,7 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
 **Gate sections:** §7.2
 
 1. **M1 - Package, Model and Storage (Covers Contract §4.1 + §4.2 + §4.3).**
-   `pyproject.toml` exactly as §4.1 gives it, with `version` left as the tree holds it;
+   `pyproject.toml` as the tree holds it (§4.1);
    `src/todo/__init__.py` with `__version__ = version("todo")`; `src/todo/models.py`
    (`ensure_utc`, `Task`, `Task.is_overdue`); `src/todo/storage.py` (the schema, `TaskStore`).
    The extra is `dev`, holding `pytest>=7` and `pytest-timeout>=2`, and the pytest configuration
@@ -46,8 +46,11 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    by property: `.db` raises exactly `RuntimeError("TaskStore is not open; use 'async with'")` on a
    store never opened, after a normal exit and after an exit by exception.
    *Must-carry:* `mark_done` on a task already done returns it, still done; `remove` returns `bool`.
-   *Must-carry:* the build does not edit `README.md`, and leaves `pyproject.toml`'s `version` at the
-   value the tree holds.
+   *Must-carry:* the build does not edit `README.md` or `pyproject.toml`: both stay byte for byte as
+   the tree holds them, `version` included.
+   *Must-carry:* `src/todo/__init__.py` is exactly five lines:
+   `"""A small command-line to-do list backed by SQLite."""`, an empty line,
+   `from importlib.metadata import version`, an empty line, and `__version__ = version("todo")`.
    **Budget:** ~180 lines, ~200s.
 
 2. **M2 - Command-Line Interface (Covers Contract §4.4 + §4.5).**
@@ -64,7 +67,8 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    `todo: error: cannot use database {args.db!r}: {exc}`, the prefix running through `{args.db!r}: `.
    *Must-carry:* an `id` outside `-2**63` to `2**63 - 1` is an id with no task: `run` raises
    `CliError(f"no task with id {id}")` before the store sees it. REQUIRED test, by property:
-   `done 99999999999999999999` returns `1` with exactly that line and no `Traceback`.
+   `done 99999999999999999999`, above the range, and `rm -9223372036854775809`, below it, each
+   return `1` with exactly that line and no `Traceback`.
    *Must-carry:* `main` prints the output with `print(output, flush=True)` outside the `try` that
    catches `CliError` and `sqlite3.Error`; it does not catch `OSError`. On `BrokenPipeError` from that
    `print` it runs `os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())` and returns `1`,
@@ -74,16 +78,19 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    `todo: error: title must not be empty`, exit `1`, no task added. REQUIRED test, by property:
    both return `1` with that line, and `list` then prints `No tasks.`
    *Must-carry:* `main` catches `CliError` and `sqlite3.Error` around `run`, `BrokenPipeError`
-   around the `print`, and nothing else. REQUIRED test, by property: with `TaskStore.list` patched
-   to raise `KeyError`, `main` raises `KeyError`.
+   around the `print`, and nothing else: a runtime error of §4.4's exit table is one
+   `todo: error: …` line, and every other exception propagates. REQUIRED tests, by property: with
+   `TaskStore.list` patched to raise `KeyError`, `PermissionError` or `BrokenPipeError`, `main`
+   raises it; and an `OSError` with `errno.ENOSPC` from the `print` propagates out of `main`.
    *Must-carry:* the output lines `Added task {id}: {title}`, `Completed task {id}: {title}`,
    `Removed task {id}` and `No tasks.`
    *Must-carry:* the `--due` error text
    `invalid ISO-8601 datetime: {text!r} (example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)`,
    asserted whole; and a due time `ensure_utc` cannot convert raises
    `argparse.ArgumentTypeError(f"due time out of range: {text!r}")`. REQUIRED test, by property: in
-   `Etc/GMT-2`, `--due 0001-01-01T00:30` exits `2` with `due time out of range: '0001-01-01T00:30'`
-   and adds no task.
+   `Etc/GMT-2`, `--due 0001-01-01T00:30`, whose conversion raises `ValueError`, and
+   `--due 9999-12-31T23:30:00-01:00`, whose conversion raises `OverflowError`, each exit `2` with
+   `due time out of range: '<the value>'` and add no task.
    *Must-carry:* tests that depend on the local zone fix it with M1's fixture form:
    `monkeypatch.setenv("TZ", …)`, `time.tzset()`, `yield`, `monkeypatch.undo()`, `time.tzset()`.
    *Must-carry:* the list table: cells joined by two spaces; `ID` right-aligned, `DUE`

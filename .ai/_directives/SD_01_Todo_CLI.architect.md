@@ -147,3 +147,35 @@ printing is the next must-carry's. The contract is unchanged.
 The Operator decided the amendment, and chose to carry it into todo-56-6's plan by a `plan:`
 hand-edit commit in the build rather than a third plan: only M2's carried text changes, and
 M2's synthesized specification already matched §4.4.
+
+## 2026-12-15 — Amendment after the todo-56-6 pre-review
+
+`AR_MODE1_PREREVIEW_todo-56-6.md` found 1 MED and 5 LOW, none blocking. Four were directive gaps
+around this build's own behaviour changes; the other two were synthesis losses in the plan. The
+Operator chose to amend before the build ran, and to carry the amendment into the plan by a `plan:`
+hand-edit.
+
+| finding | amendment |
+|---|---|
+| SD01-15 `main`'s "nothing else" has no test (MED) | #30 is parametrized over `KeyError`, `PermissionError` and `BrokenPipeError` raised by `TaskStore.list`, and adds an `ENOSPC` `OSError` raised by the `print`, errno asserted; §6 names the `print`'s half; the golden's must-carry quotes §6's scope ("a runtime error of §4.4's exit table") |
+| SD01-16 A2's `OverflowError` path | #33 adds the aware `9999-12-31T23:30:00-01:00`, whose conversion raises `OverflowError`; argparse lets that through from a `type=` function |
+| SD01-17 A1's lower bound | #32 adds `rm -9223372036854775809`, which argparse parses as a positional and SQLite cannot bind |
+| SD01-19 no check reads the version; §4.1 showed `0.1.0` | gate step 8 compares `pyproject.toml` with its copy in the build's first commit, version included, and that copy with §4.1's block except its version line; §4.1's version line is `version = "…"`, which cannot be copied as a value and needs no bump; `hard-assets.toml` says to bump before `deltactl init` |
+| SD01-18 §4.1's two fixed files reached M1 only as paraphrase | the golden carries `__init__.py`'s five lines, and says the build leaves `pyproject.toml` byte for byte; the plan's paraphrase is hand-edited |
+| SD01-20 M2 misstated two premises of #22 | plan hand-edit only; no directive change |
+
+Cases were added to existing tests rather than given new numbers, so §7.1 keeps 34 items and the
+golden's ranges and §8 are unchanged.
+
+The new cases were prototyped against a scratch copy of the promoted code with A1–A3 made exactly
+as §4.4 states them, where all pass. Each fails on the drift it targets:
+- `except (sqlite3.Error, OSError)` around `run` fails #30's `PermissionError` and
+  `BrokenPipeError` cases;
+- `except BrokenPipeError` around `run` fails its `BrokenPipeError` case;
+- `except OSError` in place of `BrokenPipeError` around the `print` fails its `ENOSPC` case;
+- a guard on the upper bound only fails #32's new case;
+- `iso_datetime` catching only `ValueError` fails #33's new case.
+
+The `ENOSPC` stream's `fileno()` returns a real file's descriptor, so the drifted `os.dup2` succeeds
+and `main` returns `1` instead of raising; without it, `os.dup2` raises `UnsupportedOperation`, an
+`OSError`, and only the errno assertion would tell the drift apart.
