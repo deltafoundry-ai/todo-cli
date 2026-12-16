@@ -5,7 +5,7 @@ For the Adversarial Reviewer, both modes. Where this brief is silent, your perso
 ## Why this build exists
 
 `todo-56-6` implements **SD-01 Todo CLI** as amended at the todo-56-5 close packet (`4141bab`),
-and as corrected at `92d507f`. It is the second build of `todo` to run, and its release is to be
+corrected at `92d507f`, and amended after this build's pre-review at `37a2070`. It is the second build of `todo` to run, and its release is to be
 **v0.1.1**. It has 2 milestones:
 
 | milestone | covers | writes | §7.1 tests |
@@ -15,10 +15,12 @@ and as corrected at `92d507f`. It is the second build of `todo` to run, and its 
 
 **The plan's commits:**
 - the plan commit `d6ea06f`, made from this repository's `f10a145`;
-- one `plan:` hand-edit, `91f530f`, made before this review. It carries `92d507f` into M2's carried
-  text (see "The plan's warnings" below).
+- the `plan:` hand-edit `91f530f`, made before the pre-review. It carries `92d507f` into M2's
+  carried text (see "The plan's warnings" below);
+- the `plan:` hand-edit `db722d9`, made after the pre-review. It carries `37a2070` (see "After the
+  pre-review" below).
 
-So the plan source is `92d507f`. An earlier plan of the same name was made from `388453f`,
+So the plan source is `37a2070`. An earlier plan of the same name was made from `388453f`,
 superseded before it ran, and moved out of `data/`. It is not this build.
 
 ## What changed since the last promoted build
@@ -26,7 +28,7 @@ superseded before it ran, and moved out of `data/`. It is not this build.
 The last promoted build is **`todo-56-5`**: promotion commit `df3afa9`, released as **v0.1.0**
 (`4cf9a12`). This repository's `src/` and `tests/` are that build's, unchanged since.
 
-**The directive.** SD-01 was amended at `4141bab`, then at `92d507f`. `.architect.md` holds the
+**The directive.** SD-01 was amended at `4141bab`, then at `92d507f` and `37a2070`. `.architect.md` holds the
 reasons and the finding-to-amendment map. §7.1 grows from 31 to 34 tests, §7.2 from 7 to 8 steps,
 and the contract carries 12 `@produces` tags.
 
@@ -66,7 +68,30 @@ hand-edit. It also records a defect found by reading:
   passages. M2's carried text is now byte-identical to what the planner appends from the amended
   golden. **Mode 1: read `91f530f` as part of the plan.**
 
+## After the pre-review
+
+`AR_MODE1_PREREVIEW_todo-56-6.md` found SD01-15 (MED) and SD01-16 to SD01-20 (LOW). The Operator
+had them amended before the build. `.architect.md` maps each one to its amendment:
+
+| finding | amendment (`37a2070`) and plan edit (`db722d9`) |
+|---|---|
+| SD01-15 "nothing else" untested | #30 adds `PermissionError` and `BrokenPipeError` raised by `TaskStore.list`, and an `ENOSPC` `OSError` raised by the `print`, errno asserted; M2's runtime-error line is scoped to what `main` catches |
+| SD01-16 A2's `OverflowError` path | #33 adds `9999-12-31T23:30:00-01:00` |
+| SD01-17 A1's lower bound | #32 adds `rm -9223372036854775809` |
+| SD01-18 §4.1's files paraphrased | M1 holds `__init__.py`'s block and leaves `pyproject.toml` byte for byte; the golden carries both |
+| SD01-19 version unread | gate step 8 compares `pyproject.toml` with the build's first commit, version included; §4.1 shows `version = "…"` |
+| SD01-20 #22's premises | M2's example and fixture lines restated as the contract has them |
+
+The new cases were prototyped against a contract-exact scratch copy, and each fails on the drift it
+targets. **Mode 2 proves them on the build:** these guards are part 1 of your mutation set, and
+the pre-review's prediction table names their mutants. The predicted survivors (the lower bound,
+the `OverflowError` arm, the two "nothing else" drifts and the version) should now be killed.
+Report any that is not.
+
 ## Watch items
+
+Items 1, 3, 4 and 5 below were taken up by the pre-review and are now amended (above). They stay
+listed so that Mode 2 confirms them on the build.
 
 Your persona's mutation set includes the guard of every amendment since todo-56-5 (part 1). Beyond
 that:
@@ -113,7 +138,9 @@ That is this repository's `src/` and `tests/`, or the tag `v0.1.0`.
   §4.4's example and the gate's walkthrough, `Etc/GMT-2` for §5.3's fixed zone. The host's zone is
   CST (`-0600`). Record it beside any mutant of `ensure_utc` or the default `now`.
 - **Mutation** (Mode 2) works on `src/todo/` in the build root. Run a mutant's suites one after
-  the other.
+  the other. Run with `PYTHONDONTWRITEBYTECODE=1`, or clear `__pycache__` between mutants. Two
+  rewrites of a module within one second can otherwise run the previous mutant's bytecode: the
+  architect's prototype hit this, and got a verdict for the wrong mutant.
 
 ## Where things are
 
@@ -123,7 +150,7 @@ That is this repository's `src/` and `tests/`, or the tag `v0.1.0`.
 | the plan | `<framework>/data/todo-56-6/.ai/milestones/MILESTONE_1.md`, `MILESTONE_2.md`, `MILESTONE_PLAN_SD_01_Todo_CLI.md`; synthesis prompts in `.ai/synthesis/`; the hand-edit `91f530f` |
 | the plan-warnings record | `<checkout>/.ai/reports/PLAN_WARNINGS_todo-56-6.md` |
 | the last build's reviews and close | `<checkout>/.ai/reports/AR_MODE1_PREREVIEW_todo-56-5.md`, `AR_MODE2_BUILDREVIEW_todo-56-5.md`, `AR_MODE2_POOL_todo-56-5.json`, `CLOSE_PACKET_todo-56-5.md` |
-| the gate (Mode 2) | contract §7.2, 8 steps; the script `scripts/verify_sd_01_todo_cli.py` in the build and the report `<checkout>/.ai/reports/GATE_SD_01_Todo_CLI_todo-56-6.md`, both written after the build |
+| the gate (Mode 2) | contract §7.2, 8 steps (step 8 as amended at `37a2070`); the script `scripts/verify_sd_01_todo_cli.py` in the build and the report `<checkout>/.ai/reports/GATE_SD_01_Todo_CLI_todo-56-6.md`, both written after the build |
 | the anchor record (Mode 2) | `deltactl eval anchors --directive SD_01_Todo_CLI --build todo-56-6 --directives-dir .ai/_directives`; 12 `@produces` tags |
 | your reports | `<checkout>/.ai/reports/AR_MODE1_PREREVIEW_todo-56-6.md`, `AR_MODE2_BUILDREVIEW_todo-56-6.md`, `AR_MODE2_POOL_todo-56-6.json` |
 
