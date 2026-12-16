@@ -67,7 +67,7 @@ description = "A small command-line to-do list backed by SQLite"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "aiosqlite>=0.19",
+    "aiosqlite>=0.22",
     "pydantic>=2.0",
 ]
 
@@ -140,9 +140,11 @@ CREATE TABLE IF NOT EXISTS tasks (
     `datetime.fromisoformat`. `done` holds `0` or `1`.
 *   **`TaskStore(path: str | Path)`** is an async context manager. `__aenter__` opens one
     `aiosqlite` connection to `str(path)`, sets `row_factory = aiosqlite.Row`, executes the schema,
-    commits, and returns the store. When opening the connection fails, `__aenter__` re-raises the
-    error only after that connection's `aiosqlite` worker thread has ended: the `Connection` that
-    `aiosqlite.connect` returns holds it as `_thread`, joined off the event loop (for example
+    commits, and returns the store. When opening the connection, executing the schema or committing
+    fails, `__aenter__` first closes the connection (`await connection.close()`, which returns at
+    once when the open itself failed), then re-raises the error only after that connection's
+    `aiosqlite` worker thread has ended: the `Connection` that `aiosqlite.connect` returns holds it
+    as `_thread`, joined off the event loop (for example
     `await asyncio.to_thread(connection._thread.join, 5)`). `__aexit__` closes the connection and
     clears it on every exit path, so `.db` raises once the `async with` block has exited.
 *   **`TaskStore.db`** is a property that returns the open connection, and raises
@@ -380,7 +382,9 @@ Each item is a REQUIRED test, stated by the property it asserts. "In the fixed z
     `aiosqlite.core._connection_worker_thread` patched so that its queue's `get` sleeps `0.3` s
     before returning each item after the first, `asyncio.run` of
     `async with TaskStore(<tmp_path>/nope/x.db)` raises `sqlite3.Error`, and when it has raised, no
-    thread but the main thread is alive.
+    thread but the main thread is alive. With nothing patched, `asyncio.run` of
+    `async with TaskStore(<tmp_path>/bad.db)`, where `bad.db` holds exactly `not a database\n`,
+    raises `sqlite3.DatabaseError`, and when it has raised, no thread but the main thread is alive.
 
 **Command line (`tests/test_cli.py`)**, each through `main([...])` on a `tmp_path` database
 unless it says otherwise:
@@ -475,6 +479,9 @@ timeout on every subprocess. No step needs the Operator.
         `the following arguments are required: COMMAND`;
     *   `--db nope/x.db list` exits `1`, standard error is one line ending in `\n`, which starts
         with `todo: error: cannot use database 'nope/x.db': ` and holds no `Traceback`;
+    *   `--db notes.txt list`, with `notes.txt` first written in that directory to hold exactly
+        `not a database\n`, exits `1` within `10` s, standard error is one line ending in `\n`, which
+        starts with `todo: error: cannot use database 'notes.txt': ` and holds no `Traceback`;
     *   `done 99999999999999999999` exits `1`, standard error exactly
         `todo: error: no task with id 99999999999999999999\n`.
 
@@ -491,8 +498,9 @@ timeout on every subprocess. No step needs the Operator.
 8.  **The fixed files.** `pyproject.toml` is byte-identical to its copy in the build's first
     commit (`git show $(git rev-list --max-parents=0 HEAD):pyproject.toml`), and that copy is
     byte-identical to §4.1's block except for its `version = "…"` line. `src/todo/__init__.py` is
-    byte-identical to §4.1's block. Each comparison reads the files as bytes, so a change of line
-    ending fails it.
+    byte-identical to §4.1's block, and `src/todo/__main__.py` to §4.5's block without the four
+    spaces that indent it in its list item. Each comparison reads the files as bytes, so a change of
+    line ending fails it.
 
 **Overall:** PASS when every step passes.
 

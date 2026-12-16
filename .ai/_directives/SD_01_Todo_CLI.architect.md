@@ -380,3 +380,48 @@ each. Both reach the code through the next build.
 *   O1, the id guard's order against the store's opening, for the third time: §4.4 says only that
     the store does not see the id. This build checks it after opening, unlike v0.1.2, so
     `todo done 99999999999999999999` in an empty directory now leaves a `todo.db`. Kind 3.
+
+## 2026-12-16 — Amendment after the todo-56-9 pre-review
+
+The plan review of `todo-56-9` (`AR_MODE1_PREREVIEW_todo-56-9.md`) found that `6d90912` left two
+gaps, each confirmed on scratch copies of the promoted code, and one LOW. The Operator decided
+each. `todo-56-9` is not built: the new pin changes `pyproject.toml`, which a build keeps from its
+first commit. A new build, `todo-56-10`, is planned from this amendment and is still to be v0.1.4.
+
+### Behaviour decisions
+
+*   **A failed initialization closes, then waits (§4.3, #16, gate step 4; SD01-24).** The plan
+    widened the join to a failure "opening the connection or initializing", and said nothing about
+    closing first. Read literally, one handler that joins without closing passes every REQUIRED test
+    and gate step. On a file that opens but is not a database, the worker never receives its stop
+    item, the 5 s join times out, and the process never exits: `todo --db notes.txt list` was killed
+    at 15 s, after its one error line. §4.3 now names all three failures, and closes before the
+    join. `close()` returns at once when the open failed, so one handler serves both.
+    *   #16's second clause runs unpatched on a file holding `not a database\n`. It kills the
+        join-without-close form (thread alive after the 5 s join) and the no-close form (thread
+        alive). It passes the fix and the promoted code, which closes; the promoted code passed it
+        20 of 20 runs.
+    *   #16's first clause still kills the promoted code.
+    *   Gate step 4's new row runs the real command on such a file, within `10` s, so a hang shows
+        in a real process.
+*   **aiosqlite 0.22 or newer (§4.1, both `pyproject.toml` copies; SD01-25).** The wheels of
+    0.19.0 and 0.21.0 have `class Connection(Thread)`, with no `_thread` and no
+    `_connection_worker_thread`. Both appear in 0.22.0. On an older aiosqlite that `>=0.19` admits,
+    the fix turns every unusable `--db` into a chained traceback, on every run and every host. That
+    is worse than AR5-1, which occurred in 17 of 200 runs and only on Linux. 0.22 asks for Python 3.9
+    or newer, inside `requires-python`. The accepted cost of naming internals was about a later
+    release. This covers an earlier one.
+
+### Gate and plan tightened, no change in behaviour
+
+| finding | amendment |
+|---|---|
+| SD01-26 §4.5 says `__main__.py` "is exactly" its block; the todo-56-9 plan paraphrased it, and no step compared it | gate step 8 compares it with §4.5's block, without the list item's indent; the golden carries the five lines into M2 |
+
+### Declined
+
+*   A fallback for aiosqlite before 0.22 (`getattr(connection, "_thread", connection)`): it names
+    more internals to cover versions the pin can exclude.
+*   A hand edit of `todo-56-9`: it cannot take the pin, and a new plan carries all three without one.
+*   The pre-review's O-1, a guard that the join runs off the loop: no outcome outside the process
+    changes. The build review reads the handler.
