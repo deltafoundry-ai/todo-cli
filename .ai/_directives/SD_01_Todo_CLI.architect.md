@@ -321,3 +321,23 @@ the host:
     break `list` until removed by id.
 *   A Linux-only warning, "Event loop is closed", seen in the 3.11 and 3.12 runs: a warning, not a
     failure, and not examined.
+
+## 2026-12-16 — Amendment after the todo-56-8 pre-review
+
+The pre-review of `todo-56-8` (`AR_MODE1_PREREVIEW_todo-56-8.md`) found the plan faithful to
+`a3572ae` and `225cb3e`, with one LOW guard gap and one observation. The Operator had both acted
+on before the build. The plan carries them by a `plan:` hand-edit. No behaviour changes.
+
+| item | amendment |
+|---|---|
+| SD01-23 the lower bound moved at `225cb3e` was pinned only to the second: #26 accepts `1000-01-02T00:00:00Z` and #33 refused `1000-01-01T23:59:59Z`, so any bound between them passed | #33 and the golden refuse `1000-01-01T23:59:59.999999Z`, as O3 did for the upper bound at `a3572ae` |
+| observation: §6's "on any platform" is wider than any guard checks. On Windows, CPython's local-time conversion refuses times before 1970, so `list` over a year-1000 due time may fail there (inferred, not verified) | §6 says "on Linux and macOS" |
+
+The new #33 value was prototyped on a scratch copy with the bound at `1000-01-02`: all cases pass.
+With the bound half a second early, only the new value fails.
+
+### Declined
+
+*   A README line naming the supported platforms: the Operator kept the README as it is.
+*   Verifying the Windows behaviour: no Windows host is at hand. §6 now claims only what the
+    project's hosts and the Linux runs of `225cb3e` exercised.

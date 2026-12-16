@@ -93,9 +93,9 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    `datetime.fromisoformat(text)` unconverted. REQUIRED test, by property: in `Etc/GMT-2`,
    `--due 0001-01-01T00:30`, whose conversion raises `ValueError`,
    `--due 9999-12-31T23:30:00-01:00`, whose conversion raises `OverflowError`, and
-   `--due 9999-12-31T00:00:00Z`, inside a day of the upper end, `--due 1000-01-01T23:59:59Z`,
-   just before the lower bound, and `--due 1000-01-02T01:00`, a naive value whose UTC instant is
-   `1000-01-01T23:00:00Z`, each
+   `--due 9999-12-31T00:00:00Z`, inside a day of the upper end, `--due 1000-01-01T23:59:59Z` and
+   `--due 1000-01-01T23:59:59.999999Z`, just before the lower bound, and `--due 1000-01-02T01:00`,
+   a naive value whose UTC instant is `1000-01-01T23:00:00Z`, each
    exit `2` with `due time out of range: '<the value>'` and add no task; `9999-12-30T23:59:59Z`,
    `9999-12-30T23:59:59.999999Z` and `1000-01-02T00:00:00Z` are accepted, and `list` then returns
    `0`.

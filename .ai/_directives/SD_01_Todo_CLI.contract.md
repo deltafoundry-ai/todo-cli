@@ -319,7 +319,7 @@ Each is carried by the REQUIRED test or gate step named beside it.
 *   **An error naming the wrong argument.** A due time out of range is refused as a due time, not
     as a title (§7.1 #33).
 *   **A due time that cannot be shown.** Every due time `add` accepts can be stored, read back and
-    listed in any local time zone, on any platform (§7.1 #26, #33).
+    listed in any local time zone, on Linux and macOS (§7.1 #26, #33).
 *   **A module beyond §2's list.** `src/todo/` holds exactly `__init__.py`, `__main__.py`,
     `cli.py`, `models.py` and `storage.py`, and no other module (§7.2 step 7).
 
@@ -427,7 +427,8 @@ unless it says otherwise:
     `rm -9223372036854775809` each return `1` with standard error exactly `todo: error: no task with id <the id as given>\n`, and no
     `Traceback`; `done 9223372036854775807` returns `1` with the same line for its id.
 33. In the fixed zone, for `value` each of `0001-01-01T00:30`, `9999-12-31T23:30:00-01:00`,
-    `9999-12-31T00:00:00Z`, `1000-01-01T23:59:59Z` and `1000-01-02T01:00`,
+    `9999-12-31T00:00:00Z`, `1000-01-01T23:59:59Z`, `1000-01-01T23:59:59.999999Z` and
+    `1000-01-02T01:00`,
     `main(["--db", db, "add", "x", "--due", value])` raises `SystemExit` with code `2`, standard
     error contains `f"due time out of range: {value!r}"` and not `title must not be empty`, and
     `list` afterwards prints exactly `No tasks.`
