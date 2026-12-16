@@ -281,3 +281,43 @@ the quiet `1` to "while `main` prints". The README is narrowed at the promotion 
     property is unguarded from v0.1.2 until the next build; no known build breaks it.
 *   Migrating, or showing, rows that v0.1.0 or v0.1.1 stored inside the margin (O2): as decided at
     `7433311`. A release note names the work-around.
+
+## 2026-12-16 — Amendment after v0.1.2: due times before year 1000
+
+A finding from outside the method: the Framework Architect ran v0.1.2's suite in a Linux container
+(`python:3.12-slim`), and #26 failed with `ValueError: Invalid isoformat string:
+'1-01-02T00:00:00.000000+00:00'`. The todo-56-6 pre-review had observed the `%Y` padding, and that
+close packet declined it as out of scope for a host-direct project. `pyproject.toml` allows Python
+`>=3.11` and the README names no platform, so the decline was wrong.
+
+What was verified, in the local `python:3.11`, `3.12`, `3.13` and `3.15` images (no network) and on
+the host:
+- On Linux, Python 3.11 to 3.13 format a year below 1000 without padding (`1-01-02T…`), and
+  `fromisoformat` cannot read it back. Python 3.15 pads on Linux and on macOS. 3.14 was not tested.
+- With v0.1.2 on Linux 3.12, `add --due 0999-06-01T00:00:00Z` commits the row and then ends in that
+  `ValueError`. Every later `list` fails until the task is removed. As text, such a year also
+  orders after later years, so the overdue comparison would be wrong too.
+- The host (macOS, 3.15) pads, so no build, gate or review here could see it.
+
+### Behaviour decision (the Operator's)
+
+*   **The lower bound moves to `1000-01-02T00:00:00+00:00` (§4.4, §6, §7.1 #26, #33).** Every
+    accepted due time then has a four-digit year, in UTC and, with real offsets under a day, in any
+    local zone. `%Y` formats it alike on every platform, and the text order stays the time order.
+    #26 accepts `1000-01-02T00:00:00Z`; #33 refuses `1000-01-01T23:59:59Z` and the naive
+    `1000-01-02T01:00` (SD01-21's case, moved). #33's `0001-01-01T00:30` stays, for the
+    `ValueError` arm.
+*   Prototyped on a scratch copy with the bound moved: 7 of 7 cases pass on the host and on Linux
+    3.11 and 3.12. v0.1.2's code fails 3 of them on the host, so the guard needs no Linux run.
+
+### Declined
+
+*   Formatting the year padded whatever the platform (stored text by `isoformat`, the `DUE` cell's
+    year padded by hand). It passed 53 of 53 on Linux 3.11, 3.12 and on the host, but on this host
+    only a Linux run of the suite tells it from `strftime`, so its guard would need a container.
+*   A gate step that runs the suite on Linux with Python 3.11 (Operator, "not now"): it needs Docker
+    and network. Revisit if another platform gap appears.
+*   Rows that v0.1.x stored on Linux with a year below 1000: not migrated, as at `7433311`. They
+    break `list` until removed by id.
+*   A Linux-only warning, "Event loop is closed", seen in the 3.11 and 3.12 runs: a warning, not a
+    failure, and not examined.

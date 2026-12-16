@@ -87,16 +87,17 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    *Must-carry:* the `--due` error text
    `invalid ISO-8601 datetime: {text!r} (example: 2030-01-31T17:00 or 2030-01-31T17:00:00+02:00)`,
    asserted whole; and a due time `ensure_utc` cannot convert, or whose UTC instant, as
-   `ensure_utc` gives it, is before `0001-01-02T00:00:00+00:00` or not before
+   `ensure_utc` gives it, is before `1000-01-02T00:00:00+00:00` or not before
    `9999-12-31T00:00:00+00:00`, raises
    `argparse.ArgumentTypeError(f"due time out of range: {text!r}")`. `iso_datetime` returns
    `datetime.fromisoformat(text)` unconverted. REQUIRED test, by property: in `Etc/GMT-2`,
    `--due 0001-01-01T00:30`, whose conversion raises `ValueError`,
    `--due 9999-12-31T23:30:00-01:00`, whose conversion raises `OverflowError`, and
-   `--due 9999-12-31T00:00:00Z` and `--due 0001-01-01T23:59:59Z`, inside a day of the ends, and
-   `--due 0001-01-02T01:00`, a naive value whose UTC instant is `0001-01-01T23:00:00Z`, each
+   `--due 9999-12-31T00:00:00Z`, inside a day of the upper end, `--due 1000-01-01T23:59:59Z`,
+   just before the lower bound, and `--due 1000-01-02T01:00`, a naive value whose UTC instant is
+   `1000-01-01T23:00:00Z`, each
    exit `2` with `due time out of range: '<the value>'` and add no task; `9999-12-30T23:59:59Z`,
-   `9999-12-30T23:59:59.999999Z` and `0001-01-02T00:00:00Z` are accepted, and `list` then returns
+   `9999-12-30T23:59:59.999999Z` and `1000-01-02T00:00:00Z` are accepted, and `list` then returns
    `0`.
    *Must-carry:* the command-line tests of §7.1 run each through `main([...])` on a `tmp_path`
    database unless the test says otherwise.
