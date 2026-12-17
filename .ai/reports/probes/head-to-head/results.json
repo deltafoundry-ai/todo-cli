@@ -1,0 +1,514 @@
+{
+ "versions": {
+  "v0": {
+   "baseline_rc": 0,
+   "baseline": "22 passed, 1 warning in 0.53s",
+   "after_rc": 0,
+   "after": "22 passed in 0.51s"
+  },
+  "v014": {
+   "baseline_rc": 0,
+   "baseline": "55 passed in 2.09s",
+   "after_rc": 0,
+   "after": "55 passed in 2.12s"
+  }
+ },
+ "mutants": [
+  {
+   "id": "M01",
+   "what": "--overdue includes a task due exactly now (< becomes <=)",
+   "v0": {
+    "verdict": "survived",
+    "rc": 0,
+    "tail": "22 passed, 1 warning in 0.52s",
+    "s": 0.9
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 45 passed in 0.86s",
+    "s": 1.2
+   }
+  },
+  {
+   "id": "M02",
+   "what": "--overdue includes done tasks",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 1 passed in 0.18s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 7 passed in 0.21s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M03",
+   "what": "--overdue lists the newest due time first",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 18 passed in 0.53s",
+    "s": 0.9
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 47 passed in 0.85s",
+    "s": 1.2
+   }
+  },
+  {
+   "id": "M04",
+   "what": "--overdue breaks ties by newest id first",
+   "v0": {
+    "verdict": "survived",
+    "rc": 0,
+    "tail": "22 passed, 1 warning in 0.52s",
+    "s": 0.9
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 47 passed in 0.84s",
+    "s": 1.2
+   }
+  },
+  {
+   "id": "M05",
+   "what": "list shows the newest task first",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 18 passed, 1 warning in 0.53s",
+    "s": 0.9
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 5 passed in 0.20s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M06",
+   "what": "done doesn't mark the task done",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.15s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.19s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M07",
+   "what": "done on a missing id isn't reported as an error",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.18s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 1 passed in 0.20s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M08",
+   "what": "rm on a missing id reports success",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 5 passed in 0.18s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 1 passed in 0.18s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M09",
+   "what": "rm deletes nothing",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.16s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.19s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M10",
+   "what": "add drops the due time",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 1 passed in 0.17s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 5 passed in 0.20s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M11",
+   "what": "a due time without an offset is read as UTC, not local time",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 15 passed in 0.51s",
+    "s": 0.8
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 27 passed in 0.55s",
+    "s": 0.9
+   }
+  },
+  {
+   "id": "M12",
+   "what": "a due time's UTC offset is ignored",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 15 passed, 1 warning in 0.51s",
+    "s": 0.8
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 27 passed in 0.54s",
+    "s": 0.9
+   }
+  },
+  {
+   "id": "M13",
+   "what": "an empty title is accepted",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 6 passed in 0.19s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 2 passed in 0.18s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M14",
+   "what": "the empty-title error says something else",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 6 passed in 0.19s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 2 passed in 0.18s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M15",
+   "what": "a runtime error exits 2 instead of 1",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.18s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 1 passed in 0.17s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M16",
+   "what": "a runtime error is printed to standard output",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.18s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 1 passed in 0.17s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M17",
+   "what": "the bad --due message changes",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 3 passed in 0.18s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.16s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M18",
+   "what": "the default database file is another name",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 8 passed, 1 warning in 0.20s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 11 passed in 0.22s",
+    "s": 0.6
+   }
+  },
+  {
+   "id": "M19",
+   "what": "the overdue marker is inverted",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 21 passed, 1 warning in 0.52s",
+    "s": 0.9
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 5 passed in 0.20s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M20",
+   "what": "a done task isn't marked x in the list",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.15s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.19s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M21",
+   "what": "the list shows due times in UTC, not local time",
+   "v0": {
+    "verdict": "survived",
+    "rc": 0,
+    "tail": "22 passed in 0.55s",
+    "s": 0.9
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 6 passed in 0.19s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M22",
+   "what": "an empty list prints nothing instead of No tasks.",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.16s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 2 passed in 0.18s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M23",
+   "what": "the done message changes",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.16s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.19s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M24",
+   "what": "the add message changes",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.15s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.18s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M25",
+   "what": "the rm message changes",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.16s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.19s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M26",
+   "what": "stored times drop their fractional seconds",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 19 passed, 1 warning in 0.54s",
+    "s": 0.9
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 45 passed in 0.85s",
+    "s": 1.2
+   }
+  },
+  {
+   "id": "M27",
+   "what": "add doesn't commit, so the task is lost",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.15s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.18s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M28",
+   "what": "an unusable database isn't reported as one",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 7 passed, 1 warning in 0.20s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 3 passed in 0.20s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M29",
+   "what": "list --overdue lists every task",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 1 passed in 0.17s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 7 passed in 0.21s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M30",
+   "what": "done doesn't commit, so the change is lost",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed in 0.15s",
+    "s": 0.5
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 4 passed in 0.19s",
+    "s": 0.5
+   }
+  },
+  {
+   "id": "M31",
+   "what": "--overdue compares against a time a day early",
+   "v0": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 19 passed in 0.52s",
+    "s": 0.9
+   },
+   "v014": {
+    "verdict": "caught",
+    "rc": 1,
+    "tail": "1 failed, 45 passed in 0.85s",
+    "s": 1.2
+   }
+  }
+ ]
+}
