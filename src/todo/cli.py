@@ -1,4 +1,6 @@
-"""Command-line interface for the to-do list."""
+"""Command-line interface for the todo package."""
+
+from __future__ import annotations
 
 import argparse
 import asyncio
@@ -15,10 +17,10 @@ from todo.storage import TaskStore
 
 DEFAULT_DB = "todo.db"
 
-_MIN_DUE = datetime(1000, 1, 2, tzinfo=timezone.utc)
-_MAX_DUE = datetime(9999, 12, 31, tzinfo=timezone.utc)
-_MIN_ID = -(2**63)
-_MAX_ID = 2**63 - 1
+_INT64_MIN = -(2**63)
+_INT64_MAX = 2**63 - 1
+_DUE_MIN = datetime(1000, 1, 2, tzinfo=timezone.utc)
+_DUE_MAX = datetime(9999, 12, 31, tzinfo=timezone.utc)
 
 
 class CliError(Exception):
@@ -37,7 +39,7 @@ def iso_datetime(text: str) -> datetime:
         instant = ensure_utc(value)
     except (ValueError, OverflowError):
         raise argparse.ArgumentTypeError(f"due time out of range: {text!r}") from None
-    if instant < _MIN_DUE or not instant < _MAX_DUE:
+    if instant < _DUE_MIN or not instant < _DUE_MAX:
         raise argparse.ArgumentTypeError(f"due time out of range: {text!r}")
     return value
 
@@ -80,26 +82,32 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
 def format_tasks(tasks: Sequence[Task]) -> str:
     if not tasks:
         return "No tasks."
+    ids = [str(t.id) for t in tasks]
     dues = [
-        "-" if t.due_at is None else t.due_at.astimezone().strftime("%Y-%m-%d %H:%M")
+        t.due_at.astimezone().strftime("%Y-%m-%d %H:%M") if t.due_at is not None else "-"
         for t in tasks
     ]
-    id_width = max(2, *(len(str(t.id)) for t in tasks))
-    due_width = max(3, *(len(d) for d in dues))
+    id_w = max([len("ID"), *map(len, ids)])
+    due_w = max([len("DUE"), *map(len, dues)])
 
-    def line(id_cell: str, status: str, due: str, title: str) -> str:
-        return f"{id_cell:>{id_width}}  {status}  {due:<{due_width}}  {title}"
+    def line(id_cell: str, s: str, due: str, title: str) -> str:
+        return "  ".join((id_cell.rjust(id_w), s, due.ljust(due_w), title))
 
     lines = [line("ID", "S", "DUE", "TITLE")]
-    for task, due in zip(tasks, dues):
+    for task, id_cell, due in zip(tasks, ids, dues):
         if task.done:
             status = "x"
         elif task.is_overdue():
             status = "!"
         else:
             status = " "
-        lines.append(line(str(task.id), status, due, task.title))
+        lines.append(line(id_cell, status, due, task.title))
     return "\n".join(lines)
+
+
+def _check_id(task_id: int) -> None:
+    if not _INT64_MIN <= task_id <= _INT64_MAX:
+        raise CliError(f"no task with id {task_id}")
 
 
 async def run(args: argparse.Namespace) -> str:
@@ -113,19 +121,16 @@ async def run(args: argparse.Namespace) -> str:
         if args.command == "list":
             return format_tasks(await store.list(overdue=args.overdue))
         if args.command == "done":
-            if args.id < _MIN_ID or args.id > _MAX_ID:
-                raise CliError(f"no task with id {args.id}")
+            _check_id(args.id)
             done = await store.mark_done(args.id)
             if done is None:
                 raise CliError(f"no task with id {args.id}")
             return f"Completed task {done.id}: {done.title}"
-        if args.command == "rm":
-            if args.id < _MIN_ID or args.id > _MAX_ID:
-                raise CliError(f"no task with id {args.id}")
-            if not await store.remove(args.id):
-                raise CliError(f"no task with id {args.id}")
-            return f"Removed task {args.id}"
-    raise CliError(f"unknown command {args.command!r}")
+        # rm
+        _check_id(args.id)
+        if not await store.remove(args.id):
+            raise CliError(f"no task with id {args.id}")
+        return f"Removed task {args.id}"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,7 +141,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"todo: error: {exc}", file=sys.stderr)
         return 1
     except sqlite3.Error as exc:
-        print(f"todo: error: cannot use database {args.db!r}: {exc}", file=sys.stderr)
+        print(
+            f"todo: error: cannot use database {args.db!r}: {exc}", file=sys.stderr
+        )
         return 1
     try:
         print(output, flush=True)
