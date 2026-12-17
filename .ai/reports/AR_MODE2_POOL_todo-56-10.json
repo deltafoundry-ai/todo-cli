@@ -1,0 +1,1276 @@
+{
+ "build": "todo-56-10",
+ "reviewed": "2026-12-17",
+ "working_directory": "build root (data/todo-56-10), in place, the tree's canonical directory; original bytes restored and sha-checked after each mutant; PYTHONDONTWRITEBYTECODE=1 and a fresh PYTHONPYCACHEPREFIX per suite run",
+ "host_zone": "CST -0600 (TZ unset) for every mutant, including P3a-08 (is_overdue). Each killing test runs under its own fixture (Etc/GMT-2 or UTC)",
+ "python": "3.15.2 (build .venv); pydantic 2.14.4, aiosqlite 0.22.1, pytest 9.2.0, pytest-timeout 2.4.0",
+ "suites": {
+  "build": [
+   "tests/test_models.py",
+   "tests/test_cli.py",
+   "tests/test_storage.py"
+  ],
+  "oracle": [
+   "ptests_parent/test_models.py",
+   "ptests_parent/test_storage.py",
+   "ptests_parent/test_cli.py"
+  ],
+  "oracle_source": "todo-cli tests/ at v0.1.3 (todo-56-8, promotion a81f6eb), 37 functions, 56 cases",
+  "command": "timeout -k 5 <120|90> pytest -x -q -rfE -p no:cacheprovider <files in ascending runtime>, each suite in its own session, serially; no deselection (no test fails on the unmutated build)",
+  "baseline": "build 55 passed (5 of 5 full runs; each #16 clause alone 5 of 5); oracle 56 passed on the build"
+ },
+ "part3": {
+  "pool_a": "v0.1.3 test names the build does not define: 26 entries",
+  "seed": 56010,
+  "drawn_a": [
+   "ptests_parent/test_cli.py::test_unknown_id",
+   "ptests_parent/test_cli.py::test_unusable_database",
+   "ptests_parent/test_cli.py::test_status_column_and_overdue_filter",
+   "ptests_parent/test_cli.py::test_format_tasks_widths",
+   "ptests_parent/test_cli.py::test_other_exceptions_propagate",
+   "ptests_parent/test_cli.py::test_python_dash_m",
+   "ptests_parent/test_cli.py::test_no_command",
+   "ptests_parent/test_models.py::test_is_overdue",
+   "ptests_parent/test_cli.py::test_iso_datetime_unconverted",
+   "ptests_parent/test_cli.py::test_print_oserror_propagates"
+  ],
+  "pool_b": "next_review_pool_b of AR_MODE2_POOL_todo-56-8.json, 38 entries; same seeded generator, drawn after pool (a)",
+  "drawn_b": [
+   "ptests_parent/test_cli.py::test_19_empty_title",
+   "ptests_parent/test_cli.py::test_25_format_tasks_alignment",
+   "ptests_parent/test_cli.py::test_28_default_db_in_cwd",
+   "ptests_parent/test_cli.py::test_29_subprocess_add",
+   "ptests_parent/test_cli.py::test_30_other_exceptions_propagate",
+   "ptests_parent/test_cli.py::test_34_broken_pipe_exits_one_silently",
+   "ptests_parent/test_cli.py::test_package_modules",
+   "ptests_parent/test_models.py::test_is_overdue_with_now",
+   "ptests_parent/test_storage.py::test_list_and_overdue_ordering",
+   "ptests_parent/test_storage.py::test_stored_format"
+  ],
+  "widening": "none: no sampled guard survived both suites except P3b-07 (no module beyond §2), which gate step 7 holds by §6's assignment; no survivor of the build's suite was killed by the oracle's"
+ },
+ "baseline_16": {
+  "BASE_alone": {
+   "clause_1": "0 of 5 runs fail",
+   "clause_2": "0 of 5 runs fail",
+   "clause_3": "0 of 5 runs fail"
+  }
+ },
+ "next_review_pool_b": [
+  "ptests_oracle/test_storage.py::test_list_overdue",
+  "ptests_parent/test_cli.py::test_17_invalid_due_text",
+  "ptests_parent/test_cli.py::test_18_unknown_id",
+  "ptests_parent/test_cli.py::test_19_empty_title",
+  "ptests_parent/test_cli.py::test_20_unusable_database",
+  "ptests_parent/test_cli.py::test_21_lifecycle",
+  "ptests_parent/test_cli.py::test_22_example_table_in_utc",
+  "ptests_parent/test_cli.py::test_23_due_shown_in_local_zone",
+  "ptests_parent/test_cli.py::test_24_status_markers_and_overdue_filter",
+  "ptests_parent/test_cli.py::test_25_format_tasks_alignment",
+  "ptests_parent/test_cli.py::test_27_missing_command",
+  "ptests_parent/test_cli.py::test_28_default_db_in_cwd",
+  "ptests_parent/test_cli.py::test_29_subprocess_add",
+  "ptests_parent/test_cli.py::test_30_enospc_from_print_propagates",
+  "ptests_parent/test_cli.py::test_30_other_exceptions_propagate",
+  "ptests_parent/test_cli.py::test_31_help_output",
+  "ptests_parent/test_cli.py::test_32_out_of_range_ids",
+  "ptests_parent/test_cli.py::test_33_due_out_of_range",
+  "ptests_parent/test_cli.py::test_34_broken_pipe_exits_one_silently",
+  "ptests_parent/test_cli.py::test_blank_title",
+  "ptests_parent/test_cli.py::test_broken_pipe_on_stdout",
+  "ptests_parent/test_cli.py::test_default_database_in_cwd",
+  "ptests_parent/test_cli.py::test_due_shown_in_local_time",
+  "ptests_parent/test_cli.py::test_help_output",
+  "ptests_parent/test_cli.py::test_help_texts",
+  "ptests_parent/test_cli.py::test_helpers_direct",
+  "ptests_parent/test_cli.py::test_id_out_of_range",
+  "ptests_parent/test_cli.py::test_iso_datetime_returns_parsed",
+  "ptests_parent/test_cli.py::test_iso_datetime_unconverted",
+  "ptests_parent/test_cli.py::test_lifecycle",
+  "ptests_parent/test_cli.py::test_no_command",
+  "ptests_parent/test_cli.py::test_other_exceptions_propagate",
+  "ptests_parent/test_cli.py::test_package_modules",
+  "ptests_parent/test_cli.py::test_print_oserror_propagates",
+  "ptests_parent/test_cli.py::test_python_dash_m",
+  "ptests_parent/test_cli.py::test_single_writer_style_cli_uses_run_result",
+  "ptests_parent/test_cli.py::test_status_column_and_overdue_filter",
+  "ptests_parent/test_cli.py::test_unknown_id",
+  "ptests_parent/test_cli.py::test_unusable_database",
+  "ptests_parent/test_models.py::test_blank_title_rejected",
+  "ptests_parent/test_models.py::test_ensure_utc_aware_and_naive",
+  "ptests_parent/test_models.py::test_is_overdue",
+  "ptests_parent/test_models.py::test_is_overdue_with_now",
+  "ptests_parent/test_models.py::test_is_overdue_without_now",
+  "ptests_parent/test_models.py::test_task_normalizes_datetimes",
+  "ptests_parent/test_storage.py::test_add_blank_titles_write_nothing",
+  "ptests_parent/test_storage.py::test_db_raises_when_not_open",
+  "ptests_parent/test_storage.py::test_due_time_zone_roundtrip",
+  "ptests_parent/test_storage.py::test_list_and_overdue_ordering",
+  "ptests_parent/test_storage.py::test_list_ordering",
+  "ptests_parent/test_storage.py::test_stored_format",
+  "ptests_parent/test_storage.py::test_stored_text_format"
+ ],
+ "pool_names": "ptests_parent/ in this record is todo-56-8's suite (v0.1.3). Pool (b) entries carried from earlier records keep their prefixes: there ptests_parent/ named an earlier oracle's suite (todo-56-7's, 56-6's or 56-5's) and ptests_oracle/ v0.1.0's.",
+ "entries": [
+  {
+   "id": "P1-01",
+   "part": 1,
+   "prop": "C1: the failure path joins the worker thread before re-raising (AR5-1)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "await asyncio.to_thread(connection._thread.join, 5)",
+     "new": "pass"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_failed_open_leaves_no_thread",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 52 passed in 0.96s",
+    "seconds": 1.74
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "probe_notes": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'notes.txt': file is not a database\n",
+    "lines": 1,
+    "seconds": 0.11,
+    "file_unchanged": true
+   },
+   "probe_nope": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'nope/x.db': unable to open database file\n",
+    "lines": 1,
+    "seconds": 0.08
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "per_clause_16": {
+    "clause_1_alone": "5 of 5 runs fail",
+    "clause_2_alone": "0 of 5 runs fail",
+    "clause_3_alone": "0 of 5 runs fail",
+    "storage_file_without_x": [
+     "clause_1",
+     "clause_2"
+    ]
+   }
+  },
+  {
+   "id": "P1-02",
+   "part": 1,
+   "prop": "C1: the join waits (finite but non-zero timeout)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "connection._thread.join, 5)",
+     "new": "connection._thread.join, 0)"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_failed_open_leaves_no_thread",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 52 passed in 0.93s",
+    "seconds": 1.68
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "probe_notes": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'notes.txt': file is not a database\n",
+    "lines": 1,
+    "seconds": 0.09,
+    "file_unchanged": true
+   },
+   "probe_nope": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'nope/x.db': unable to open database file\n",
+    "lines": 1,
+    "seconds": 0.09
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "per_clause_16": {
+    "clause_1_alone": "5 of 5 runs fail",
+    "clause_2_alone": "0 of 5 runs fail",
+    "clause_3_alone": "0 of 5 runs fail",
+    "storage_file_without_x": [
+     "clause_1",
+     "clause_2"
+    ]
+   }
+  },
+  {
+   "id": "P1-03",
+   "part": 1,
+   "prop": "C1: the failure path closes before it joins (SD01-24)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "                    await connection.close()\n",
+     "new": "                    pass\n"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 124,
+    "first_failure": "tests/test_storage.py::test_corrupt_file_leaves_no_thread",
+    "timeout_only": false,
+    "wall_killed": true,
+    "summary": "1 failed, 53 passed in 6.25s",
+    "seconds": 90.01
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "probe_notes": {
+    "exit": null,
+    "timed_out": true,
+    "seconds": 10.01,
+    "file_unchanged": true
+   },
+   "probe_nope": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'nope/x.db': unable to open database file\n",
+    "lines": 1,
+    "seconds": 0.11
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "per_clause_16": {
+    "clause_1_alone": "0 of 1 runs fail",
+    "clause_2_alone": "1 of 1 runs fail",
+    "clause_3_alone": "1 of 1 runs fail",
+    "storage_file_without_x": [
+     "clause_2",
+     "clause_3"
+    ]
+   }
+  },
+  {
+   "id": "P1-04",
+   "part": 1,
+   "prop": "C1: an init failure (schema/commit) closes the connection (SD01-24)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "                    await connection.close()\n",
+     "new": "                    if connection._connection is None:  # close only a failed open\n                        await connection.close()\n"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 124,
+    "first_failure": "tests/test_storage.py::test_corrupt_file_leaves_no_thread",
+    "timeout_only": false,
+    "wall_killed": true,
+    "summary": "1 failed, 53 passed in 6.29s",
+    "seconds": 90.02
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "probe_notes": {
+    "exit": null,
+    "timed_out": true,
+    "seconds": 10.01,
+    "file_unchanged": true
+   },
+   "probe_nope": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'nope/x.db': unable to open database file\n",
+    "lines": 1,
+    "seconds": 0.11
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "per_clause_16": {
+    "clause_1_alone": "0 of 1 runs fail",
+    "clause_2_alone": "1 of 1 runs fail",
+    "clause_3_alone": "1 of 1 runs fail",
+    "storage_file_without_x": [
+     "clause_2",
+     "clause_3"
+    ]
+   }
+  },
+  {
+   "id": "P1-05",
+   "part": 1,
+   "prop": "C1: one handler covers the open, the schema and the commit (SD01-24)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "            await connection\n            connection.row_factory = aiosqlite.Row\n            await connection.execute(SCHEMA)\n            await connection.commit()\n        except BaseException:",
+     "new": "            await connection\n        except BaseException:"
+    },
+    {
+     "old": "            raise\n        self._conn = connection",
+     "new": "            raise\n        connection.row_factory = aiosqlite.Row\n        await connection.execute(SCHEMA)\n        await connection.commit()\n        self._conn = connection"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 124,
+    "first_failure": "tests/test_storage.py::test_corrupt_file_leaves_no_thread",
+    "timeout_only": false,
+    "wall_killed": true,
+    "summary": "1 failed, 53 passed in 1.28s",
+    "seconds": 90.02
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "probe_notes": {
+    "exit": null,
+    "timed_out": true,
+    "seconds": 10.01,
+    "file_unchanged": true
+   },
+   "probe_nope": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'nope/x.db': unable to open database file\n",
+    "lines": 1,
+    "seconds": 0.1
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "per_clause_16": {
+    "clause_1_alone": "0 of 1 runs fail",
+    "clause_2_alone": "1 of 1 runs fail",
+    "clause_3_alone": "1 of 1 runs fail",
+    "storage_file_without_x": [
+     "clause_2",
+     "clause_3"
+    ]
+   }
+  },
+  {
+   "id": "P1-06",
+   "part": 1,
+   "prop": "C1: the handler catches BaseException, CancelledError included (SD01-27)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "        except BaseException:\n",
+     "new": "        except Exception:\n"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_cancelled_open_leaves_no_thread",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 54 passed in 1.34s",
+    "seconds": 1.98
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "probe_notes": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'notes.txt': file is not a database\n",
+    "lines": 1,
+    "seconds": 0.09,
+    "file_unchanged": true
+   },
+   "probe_nope": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'nope/x.db': unable to open database file\n",
+    "lines": 1,
+    "seconds": 0.08
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "per_clause_16": {
+    "clause_1_alone": "0 of 5 runs fail",
+    "clause_2_alone": "0 of 5 runs fail",
+    "clause_3_alone": "5 of 5 runs fail",
+    "storage_file_without_x": [
+     "clause_3"
+    ]
+   }
+  },
+  {
+   "id": "P2-01",
+   "part": 2,
+   "prop": "C1: the join runs off the event loop (O-1, watch item 1)",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "await asyncio.to_thread(connection._thread.join, 5)",
+     "new": "connection._thread.join(5)"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "55 passed in 2.17s",
+    "seconds": 2.61
+   },
+   "oracle_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "56 passed in 0.93s",
+    "seconds": 1.36
+   },
+   "probe_notes": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'notes.txt': file is not a database\n",
+    "lines": 1,
+    "seconds": 0.09,
+    "file_unchanged": true
+   },
+   "probe_nope": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'nope/x.db': unable to open database file\n",
+    "lines": 1,
+    "seconds": 0.09
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "per_clause_16": {
+    "clause_1_alone": "0 of 5 runs fail",
+    "clause_2_alone": "0 of 5 runs fail",
+    "clause_3_alone": "0 of 5 runs fail",
+    "storage_file_without_x": []
+   }
+  },
+  {
+   "id": "P1-08",
+   "part": 1,
+   "prop": "AR5-2: CliError is a subclass of Exception (#18)",
+   "pool": null,
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "class CliError(Exception):",
+     "new": "class CliError(BaseException):"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_18_missing_task_id",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 12 passed in 0.18s",
+    "seconds": 0.6
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P1-09",
+   "part": 1,
+   "prop": "SD01-26: __main__.py is exactly §4.5's block (gate step 8)",
+   "pool": null,
+   "file": "src/todo/__main__.py",
+   "edits": [
+    {
+     "old": "import sys\n",
+     "new": "\"\"\"Run the todo command.\"\"\"\nimport sys\n"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "55 passed in 2.17s",
+    "seconds": 2.61
+   },
+   "oracle_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "56 passed in 0.92s",
+    "seconds": 1.35
+   },
+   "gate_script": {
+    "verdict": "killed",
+    "exit": 1,
+    "fail_rows": [
+     "| 8 | `src/todo/__main__.py` equals §4.5's block | differs: `'\"\"\"Run the todo command.\"\"\"\\nimport sys\\n\\nfrom .cli import main\\n\\nsys.exit(main())\\n'` | FAIL |"
+    ]
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-10",
+   "part": 1,
+   "prop": "C2/SD01-25: pyproject asks aiosqlite>=0.22 (gate step 8)",
+   "pool": null,
+   "file": "pyproject.toml",
+   "edits": [
+    {
+     "old": "\"aiosqlite>=0.22\",",
+     "new": "\"aiosqlite>=0.19\","
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "55 passed in 2.17s",
+    "seconds": 2.61
+   },
+   "oracle_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "56 passed in 0.94s",
+    "seconds": 1.38
+   },
+   "gate_script": {
+    "verdict": "killed",
+    "exit": 1,
+    "fail_rows": [
+     "| 8 | `pyproject.toml` equals its copy in the first commit | first commit `0ef4872`; the bytes differ | FAIL |"
+    ]
+   },
+   "differential": false
+  },
+  {
+   "id": "P1-11",
+   "part": 1,
+   "prop": "C3: pyproject version 0.1.4 as the tree holds it (gate step 8)",
+   "pool": null,
+   "file": "pyproject.toml",
+   "edits": [
+    {
+     "old": "version = \"0.1.4\"",
+     "new": "version = \"0.1.3\""
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "55 passed in 2.18s",
+    "seconds": 2.63
+   },
+   "oracle_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "56 passed in 0.93s",
+    "seconds": 1.35
+   },
+   "gate_script": {
+    "verdict": "killed",
+    "exit": 1,
+    "fail_rows": [
+     "| 8 | `pyproject.toml` equals its copy in the first commit | first commit `0ef4872`; the bytes differ | FAIL |"
+    ]
+   },
+   "differential": false
+  },
+  {
+   "id": "P2-03",
+   "part": 2,
+   "prop": "C1: the handler re-raises the original exception",
+   "pool": null,
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "            raise\n        self._conn = connection",
+     "new": "            raise sqlite3.DatabaseError(\"cannot open the store\") from None\n        self._conn = connection"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_cancelled_open_leaves_no_thread",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 54 passed in 2.19s",
+    "seconds": 2.63
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "probe_notes": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'notes.txt': cannot open the store\n",
+    "lines": 1,
+    "seconds": 0.09,
+    "file_unchanged": true
+   },
+   "probe_nope": {
+    "exit": 1,
+    "stderr": "todo: error: cannot use database 'nope/x.db': cannot open the store\n",
+    "lines": 1,
+    "seconds": 0.08
+   },
+   "gate_script": "not run",
+   "differential": false,
+   "per_clause_16": {
+    "clause_1_alone": "0 of 5 runs fail",
+    "clause_2_alone": "0 of 5 runs fail",
+    "clause_3_alone": "5 of 5 runs fail",
+    "storage_file_without_x": [
+     "clause_3"
+    ]
+   }
+  },
+  {
+   "id": "P2-02",
+   "part": 2,
+   "prop": "O-4: #16 clause 1's queue wrapper must pause (test machinery; paired with no join)",
+   "pool": null,
+   "file": "several",
+   "edits": [
+    {
+     "file": "tests/test_storage.py",
+     "old": "                time.sleep(0.3)\n",
+     "new": "                pass\n"
+    },
+    {
+     "file": "src/todo/storage.py",
+     "old": "await asyncio.to_thread(connection._thread.join, 5)",
+     "new": "pass"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_cancelled_open_leaves_no_thread",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 54 passed in 0.99s",
+    "seconds": 1.43
+   },
+   "oracle_suite": {
+    "verdict": "not run"
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-01",
+   "part": "3a",
+   "prop": "done on an unknown id: 'no task with id {id}'",
+   "pool": "ptests_parent/test_cli.py::test_unknown_id",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "            if done is None:\n                raise CliError(f\"no task with id {args.id}\")",
+     "new": "            if done is None:\n                raise CliError(f\"task {args.id} not found\")"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_18_missing_task_id",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 12 passed in 0.19s",
+    "seconds": 0.65
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_unknown_id[done]",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 20 passed in 0.20s",
+    "seconds": 0.62
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-02",
+   "part": "3a",
+   "prop": "the database error names the path as repr",
+   "pool": "ptests_parent/test_cli.py::test_unusable_database",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "cannot use database {args.db!r}: {exc}",
+     "new": "cannot use database {args.db}: {exc}"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_20_inaccessible_database",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 14 passed in 0.19s",
+    "seconds": 0.61
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_unusable_database",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 24 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-03",
+   "part": "3a",
+   "prop": "'!' marks an overdue task in the S cell",
+   "pool": "ptests_parent/test_cli.py::test_status_column_and_overdue_filter",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "        elif task.is_overdue():\n",
+     "new": "        elif False:\n"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_24_overdue_and_status",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 18 passed in 0.21s",
+    "seconds": 0.63
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_status_column_and_overdue_filter",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 28 passed in 0.22s",
+    "seconds": 0.64
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-04",
+   "part": "3a",
+   "prop": "ID right-aligned to the widest id",
+   "pool": "ptests_parent/test_cli.py::test_format_tasks_widths",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "id_cell.rjust(id_w)",
+     "new": "id_cell.ljust(id_w)"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_21_lifecycle",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 15 passed in 0.19s",
+    "seconds": 0.62
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_lifecycle",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 25 passed in 0.22s",
+    "seconds": 0.65
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-05",
+   "part": "3a",
+   "prop": "main catches only CliError and sqlite3.Error around run",
+   "pool": "ptests_parent/test_cli.py::test_other_exceptions_propagate",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "    except sqlite3.Error as exc:\n",
+     "new": "    except (sqlite3.Error, OSError) as exc:\n"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_30_exceptions_propagate[exc1]",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 25 passed in 0.57s",
+    "seconds": 1.0
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_other_exceptions_propagate[exc1]",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 41 passed in 0.58s",
+    "seconds": 1.04
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-06",
+   "part": "3a",
+   "prop": "python -m todo runs main on argv",
+   "pool": "ptests_parent/test_cli.py::test_python_dash_m",
+   "file": "src/todo/__main__.py",
+   "edits": [
+    {
+     "old": "sys.exit(main())",
+     "new": "sys.exit(main([\"list\"]))"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_29_python_dash_m",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 23 passed in 0.55s",
+    "seconds": 0.99
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_python_dash_m",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 39 passed in 0.58s",
+    "seconds": 1.01
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-07",
+   "part": "3a",
+   "prop": "a command is required",
+   "pool": "ptests_parent/test_cli.py::test_no_command",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "required=True",
+     "new": "required=False"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_27_command_required",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 21 passed in 0.23s",
+    "seconds": 0.66
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_no_command",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 37 passed in 0.25s",
+    "seconds": 0.68
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-08",
+   "part": "3a",
+   "prop": "is_overdue is strict (due exactly at now is not overdue)",
+   "pool": "ptests_parent/test_models.py::test_is_overdue",
+   "file": "src/todo/models.py",
+   "edits": [
+    {
+     "old": "return self.due_at < current",
+     "new": "return self.due_at <= current"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_models.py::test_is_overdue_with_now",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 5 passed in 0.17s",
+    "seconds": 0.59
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_models.py::test_is_overdue",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 1 passed in 0.17s",
+    "seconds": 0.6
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-09",
+   "part": "3a",
+   "prop": "iso_datetime returns the parsed value, not a converted one",
+   "pool": "ptests_parent/test_cli.py::test_iso_datetime_unconverted",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "    return value\n\n\ndef parse_arguments",
+     "new": "    return instant\n\n\ndef parse_arguments"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_26_valid_due_formats",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 20 passed in 0.23s",
+    "seconds": 0.65
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_iso_datetime_unconverted",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 36 passed in 0.24s",
+    "seconds": 0.66
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3a-10",
+   "part": "3a",
+   "prop": "main catches only BrokenPipeError around the print",
+   "pool": "ptests_parent/test_cli.py::test_print_oserror_propagates",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "    except BrokenPipeError:\n",
+     "new": "    except OSError:\n"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_30_print_oserror_propagates",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 27 passed in 0.57s",
+    "seconds": 1.0
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_print_oserror_propagates",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 43 passed in 0.61s",
+    "seconds": 1.05
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-01",
+   "part": "3b",
+   "prop": "the default database is todo.db",
+   "pool": "ptests_parent/test_cli.py::test_28_default_db_in_cwd",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "DEFAULT_DB = \"todo.db\"",
+     "new": "DEFAULT_DB = \"todo.sqlite\""
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_28_default_database",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 22 passed in 0.23s",
+    "seconds": 0.66
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_default_database_in_cwd",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 38 passed in 0.25s",
+    "seconds": 0.68
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-03",
+   "part": "3b",
+   "prop": "a closed standard output ends main quietly with 1",
+   "pool": "ptests_parent/test_cli.py::test_34_broken_pipe_exits_one_silently",
+   "file": "src/todo/cli.py",
+   "edits": [
+    {
+     "old": "        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())\n",
+     "new": ""
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_cli.py::test_34_broken_pipe",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 39 passed in 0.94s",
+    "seconds": 1.38
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_cli.py::test_broken_pipe_on_stdout",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 55 passed in 0.95s",
+    "seconds": 1.39
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-04",
+   "part": "3b",
+   "prop": "overdue tasks due at the same instant list in id order",
+   "pool": "ptests_parent/test_storage.py::test_list_and_overdue_ordering",
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "ORDER BY due_at ASC, id ASC",
+     "new": "ORDER BY due_at ASC, id DESC"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_overdue_ordering",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 47 passed in 0.93s",
+    "seconds": 1.36
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_storage.py::test_list_ordering",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 14 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-07",
+   "part": "3b",
+   "prop": "src/todo/ holds no module beyond §2's list",
+   "pool": "ptests_parent/test_cli.py::test_package_modules",
+   "file": "several",
+   "edits": [],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "55 passed in 2.19s",
+    "seconds": 2.64
+   },
+   "oracle_suite": {
+    "verdict": "survives",
+    "exit": 0,
+    "first_failure": null,
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "56 passed in 0.94s",
+    "seconds": 1.38
+   },
+   "gate_script": {
+    "verdict": "killed",
+    "exit": 1,
+    "fail_rows": [
+     "| 7 | `src/todo/` holds exactly the five modules, no other subdirectory | modules ['__init__.py', '__main__.py', 'cli.py', 'extra.py', 'models.py', 'storage.py']; other subdirectories [] | FAIL |"
+    ]
+   },
+   "differential": false
+  },
+  {
+   "id": "P3b-08",
+   "part": "3b",
+   "prop": "a whitespace-only title is rejected like an empty one",
+   "pool": "ptests_parent/test_cli.py::test_19_empty_title",
+   "file": "src/todo/models.py",
+   "edits": [
+    {
+     "old": "        if not value.strip():\n",
+     "new": "        if not value:\n"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_models.py::test_blank_title_rejected[",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 7 passed in 0.17s",
+    "seconds": 0.6
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_models.py::test_blank_title_rejected[",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 3 passed in 0.17s",
+    "seconds": 0.6
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-10",
+   "part": "3b",
+   "prop": "stored text always has six fractional digits",
+   "pool": "ptests_parent/test_storage.py::test_stored_format",
+   "file": "src/todo/storage.py",
+   "edits": [
+    {
+     "old": "return ensure_utc(value).strftime(_FMT)",
+     "new": "return ensure_utc(value).isoformat()"
+    }
+   ],
+   "tz": "host zone CST -0600 (TZ unset); killing tests run under their own fixtures",
+   "build_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "tests/test_storage.py::test_raw_storage_format",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 46 passed in 0.93s",
+    "seconds": 1.36
+   },
+   "oracle_suite": {
+    "verdict": "killed",
+    "exit": 1,
+    "first_failure": "ptests_parent/test_storage.py::test_stored_text_format",
+    "timeout_only": false,
+    "wall_killed": false,
+    "summary": "1 failed, 13 passed in 0.20s",
+    "seconds": 0.63
+   },
+   "gate_script": "not run",
+   "differential": false
+  },
+  {
+   "id": "P3b-02",
+   "part": "3b",
+   "pool": "ptests_parent/test_cli.py::test_25_format_tasks_alignment",
+   "prop": "ID right-aligned",
+   "verdict": "covered by P3a-04"
+  },
+  {
+   "id": "P3b-05",
+   "part": "3b",
+   "pool": "ptests_parent/test_models.py::test_is_overdue_with_now",
+   "prop": "is_overdue is strict with an explicit now",
+   "verdict": "covered by P3a-08"
+  },
+  {
+   "id": "P3b-06",
+   "part": "3b",
+   "pool": "ptests_parent/test_cli.py::test_29_subprocess_add",
+   "prop": "python -m todo runs main on argv",
+   "verdict": "covered by P3a-06"
+  },
+  {
+   "id": "P3b-09",
+   "part": "3b",
+   "pool": "ptests_parent/test_cli.py::test_30_other_exceptions_propagate",
+   "prop": "main catches only CliError and sqlite3.Error around run",
+   "verdict": "covered by P3a-05"
+  }
+ ],
+ "findings": {
+  "AR6-1": "LOW: #16's clauses share one process-wide thread check; under no-join/join(0) clause 1's leftover worker fails clause 2 in the suite, though clause 2 alone passes 5 of 5. No false PASS; a false attribution, which M1's retrospective repeats"
+ }
+}
