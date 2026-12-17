@@ -451,3 +451,32 @@ a `plan:` hand edit, with no new build.
 *   O-3, M2's fixture line that names only `Etc/GMT-2`: #22 fails visibly if a coder applies it
     there, so the narrowing cannot pass silently.
 *   O-1 and O-4 (the blocking join, the queue wrapper): the build review reads them.
+
+## 2026-12-17 — Amendment after the todo-56-10 build review
+
+The build review of `todo-56-10` (`AR_MODE2_BUILDREVIEW_todo-56-10.md`) found one LOW, and the
+Operator had it amended. The code does not change; the tests change at the next build.
+
+### Test construction
+
+| finding | amendment |
+|---|---|
+| AR6-1 #16's three clauses each asserted that no thread but the main thread is alive, so a worker one clause left behind failed the next: under "no join" the worker clause 1 leaves (still 0.3 s from its stop item) failed clause 2, which passes that mutant alone | each clause's thread check becomes "every thread then alive was already alive before that `asyncio.run` began", in §7.1 #16 and in the golden's must-carry |
+
+Prototyped on a scratch copy of the build's tests, 3 runs each: with no join, only clause 1 fails;
+with a join and no close, clauses 2 and 3 fail; the build's code passes all three. M1's
+retrospective credited clause 2 with failing the no-join mutant; that was this leak.
+
+### Declined
+
+*   M1's declaration, the `is_alive()` check before the join: `Connection.__await__` starts the
+    thread before `_connect` runs, so every failure the handler sees has a started thread, and the
+    check only skips a join of a thread that has ended.
+*   M1's future improvement, `pytest-asyncio` in place of the `sync` decorator: `pyproject.toml` is
+    a fixed file, and the decorator runs every async test.
+*   M2's future improvement, copying §7.1 into the milestone: M2's criteria carry #17 to #34,
+    verbatim or restated without narrowing, and the build's tests cover each.
+*   The review's O-2, a module logger bound in `storage.py` and never used: nothing observes it, and
+    the coding persona's rule binds a logger only where a module logs.
+*   O-1, the blocking join, stays declined as at `cbf4423`. O-3, O-5 and O-6 are records, not
+    departures.

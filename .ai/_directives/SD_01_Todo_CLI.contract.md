@@ -381,13 +381,15 @@ Each item is a REQUIRED test, stated by the property it asserts. "In the fixed z
     normally, and after its `async with` block exits by an exception raised inside it. With
     `aiosqlite.core._connection_worker_thread` patched so that its queue's `get` sleeps `0.3` s
     before returning each item after the first, `asyncio.run` of
-    `async with TaskStore(<tmp_path>/nope/x.db)` raises `sqlite3.Error`, and when it has raised, no
-    thread but the main thread is alive. With nothing patched, `asyncio.run` of
-    `async with TaskStore(<tmp_path>/bad.db)`, where `bad.db` holds exactly `not a database\n`,
-    raises `sqlite3.DatabaseError`, and when it has raised, no thread but the main thread is alive.
-    With the worker patched as in the first clause, `asyncio.run` of a coroutine that starts a task
-    running `async with TaskStore(<tmp_path>/x.db)`, cancels it after `0.05` s and awaits it raises
-    `asyncio.CancelledError`, and when it has raised, no thread but the main thread is alive.
+    `async with TaskStore(<tmp_path>/nope/x.db)` raises `sqlite3.Error`, and when it has raised,
+    every thread then alive was already alive before that `asyncio.run` began. With nothing
+    patched, `asyncio.run` of `async with TaskStore(<tmp_path>/bad.db)`, where `bad.db` holds
+    exactly `not a database\n`, raises `sqlite3.DatabaseError`, and when it has raised, every
+    thread then alive was already alive before that `asyncio.run` began. With the worker patched as
+    in the first clause, `asyncio.run` of a coroutine that starts a task running
+    `async with TaskStore(<tmp_path>/x.db)`, cancels it after `0.05` s and awaits it raises
+    `asyncio.CancelledError`, and when it has raised, every thread then alive was already alive
+    before that `asyncio.run` began.
 
 **Command line (`tests/test_cli.py`)**, each through `main([...])` on a `tmp_path` database
 unless it says otherwise:
