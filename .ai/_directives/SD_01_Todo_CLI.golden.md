@@ -45,6 +45,15 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    *Must-carry:* `__aexit__` closes and clears the connection on every exit path. REQUIRED test,
    by property: `.db` raises exactly `RuntimeError("TaskStore is not open; use 'async with'")` on a
    store never opened, after a normal exit and after an exit by exception.
+   *Must-carry:* when opening the connection, executing the schema or committing raises any
+   exception, `BaseException` included, `__aenter__` first closes the connection, then re-raises
+   only after that connection's `aiosqlite` worker thread (`_thread`) has ended, joined off the
+   event loop. REQUIRED test, by property: with aiosqlite's worker made to pause `0.3` s before each
+   queue item after its first, a failed open raises `sqlite3.Error` and leaves no thread but the
+   main thread alive; opening a file that holds exactly `not a database\n` raises
+   `sqlite3.DatabaseError` and leaves no thread but the main thread alive; and, with the worker
+   slowed as before, a task opening a store that is cancelled after `0.05` s raises
+   `asyncio.CancelledError` and leaves no thread but the main thread alive.
    *Must-carry:* `mark_done` on a task already done returns it, still done; `remove` returns `bool`.
    *Must-carry:* the build does not edit `README.md` or `pyproject.toml`: both stay byte for byte as
    the tree holds them, `version` included.
@@ -57,6 +66,10 @@ this plan and the Contract disagree on a prescriptive detail, follow the Contrac
    `src/todo/cli.py` (`DEFAULT_DB`, `CliError`, `iso_datetime`, `parse_arguments`,
    `format_tasks`, `run`, `main`) and `src/todo/__main__.py`. Tests: `tests/test_cli.py`, holding
    Contract §7.1 #17–#34.
+   *Must-carry:* `class CliError(Exception)`. REQUIRED test, by property: `CliError` is a subclass
+   of `Exception`.
+   *Must-carry:* `src/todo/__main__.py` is exactly five lines: `import sys`, an empty line,
+   `from .cli import main`, an empty line, and `sys.exit(main())`.
    *Must-carry:* the CLI signature pair is `parse_arguments(argv: list[str] | None = None) -> argparse.Namespace`
    and a synchronous `main(argv: list[str] | None = None) -> int` that runs
    `asyncio.run(run(args))`. `main` does not catch `SystemExit`: an invalid command line exits `2`
