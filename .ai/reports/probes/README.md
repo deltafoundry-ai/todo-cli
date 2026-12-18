@@ -48,7 +48,7 @@ between runs. Whether the order is actually held is read from the code, or from 
 | P4, P4b, P4c | FAIL: hangs until killed | PASS | PASS |
 | P5 | PASS (no tie-break in the code) | PASS | PASS (held by a test from v0.1.1) |
 
-P1 is not a supported way to run the app: the README gives `todo …` and `python -m todo …`, and
+P1 is not a supported way to run the app: the README gives `todo …`, the directive also names `python -m todo …`, and
 both work in every release. The reviews of v0.1.0 found nothing that needs the direct run, and it
 was dropped on purpose.
 
